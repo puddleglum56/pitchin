@@ -1,0 +1,153 @@
+import board from '../project/board.json' with {type:'json'}
+import {MINUTES, taskBrief} from '../lib/protocol.mjs'
+import {icon} from './icons.mjs'
+
+export const github = 'https://github.com/' + board.repository
+export const esc = input => String(input).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const issue = task => github + '/issues/' + task.number
+const status = {ready:'Ready',ballot:'On the ballot',claimed:'Reserved',building:'In progress',review:'In review',shipped:'Shipped',paused:'Paused',closed:'Closed'}
+const categories = {Design:['picture','lilac'],Accessibility:['keyboard','mint'],Platform:['rocket','peach'],Feedback:['dialog','blue']}
+const rank = ['ready','claimed','building','review','shipped','paused','closed']
+export const order = tasks => tasks.filter(t=>t.stage!=='ballot').sort((a,b)=>rank.indexOf(a.stage)-rank.indexOf(b.stage)||a.number-b.number)
+const tag = task => `<span class="status ${task.stage}">${task.stage==='shipped'?icon('check',15):'<i></i>'}${status[task.stage]}</span>`
+const out = (url,label,classes='') => `<a href="${esc(url)}" class="${classes}" rel="noopener" target="_blank">${label} ${icon('external',16)}</a>`
+const noTasks = (copy,href,label) => `<div class="empty">${icon('inbox',28)}<p>${copy}</p><a class="text-link" href="${href}">${label} ${icon('right',16)}</a></div>`
+
+export function queueHTML(tasks, linked=true) {
+  if (!tasks.length) return '<div class="empty"><p>No requests match this filter.</p><button type="button" class="text-link" data-reset>Show all statuses</button></div>'
+  return tasks.map(task=>{
+    const [pic,color]=categories[task.category]??['code','blue']
+    const meta = task.active ? '@'+esc(task.active.login) : task.minutes ? task.minutes+' min' : ''
+    const sub = meta ? `<span class="separator"></span>${task.active?'':icon('clock',14)}${meta}` : ''
+    return `<a class="row" href="${linked?'#request/'+task.number:issue(task)}" data-task="${task.number}">
+      <span class="tile ${color}">${icon(pic,22)}</span>
+      <span class="row-text"><strong>${esc(task.title)}</strong><span class="meta">#${task.number}<span class="separator"></span>${esc(task.category)}${sub}</span></span>
+      ${tag(task)}${icon('chevron',17)}
+    </a>`
+  }).join('')
+}
+
+export function ballotHTML(tasks, linked=true) {
+  return tasks.filter(t=>t.stage==='ballot').map(t=>`<a class="candidate" href="${linked?'#request/'+t.number:issue(t)}">
+    <span class="choice">${icon('up',16)}<span>${t.votes??'–'}</span><span class="sr">votes</span></span>
+    <strong>${esc(t.title)}</strong>${icon('chevron',16)}
+  </a>`).join('') || noTasks('There is no open ballot.','#new','Propose a request')
+}
+
+export function relative(ts, now=Date.now()) {
+  const minutes = Math.floor((now-ts)/60_000)
+  if (minutes<1) return 'just now'
+  if (minutes<60) return minutes+'m ago'
+  if (minutes<1440) return Math.floor(minutes/60)+'h ago'
+  return Math.floor(minutes/1440)+'d ago'
+}
+
+export function roomHTML(tasks,now=Date.now()) {
+  const ready=tasks.filter(t=>t.stage==='ready' || t.stage==='claimed')
+    .sort((a,b)=>Number(!!b.active)-Number(!!a.active))
+  const reservations=ready.map(task=>{
+    const who=task.active
+      ? `@${esc(task.active.login)} · ${Math.max(1,Math.ceil((task.active.until-now)/60_000))} min left`
+      : `Ready to claim · about ${task.minutes} min`
+    return `<article class="lease"><div>${tag(task)}<h3><a href="#request/${task.number}">${esc(task.title)}</a></h3>
+       <p>${who}</p></div><div class="inline">${task.active?'':`<a class="button compact" href="#lend/${task.number}">${icon('agent',16)}Lend an agent</a>`}
+       ${out(issue(task),'Discussion','text-link small')}</div></article>`
+  }).join('') || noTasks('All the current requests are with reviewers.','#roadmap','View the board')
+  const events=[]
+  for (const t of tasks) {
+    if(t.opened) events.push({at:t.opened,action:'opened',number:t.number,href:issue(t),text:t.title})
+    if(t.closed) events.push({at:t.closed,action:t.stage==='shipped'?'shipped':'closed',number:t.number,href:issue(t),text:t.title})
+    for(const e of t.history) {
+      const action = {claim:'reserved',release:'released',handoff:'handed off'}[e.action]
+      const extra = e.pr?' · PR #'+e.pr:e.minutes?' · '+e.minutes+' min':''
+      events.push({at:e.time,action,number:t.number,href:issue(t)+'#issuecomment-'+e.id,text:'@'+e.login+extra})
+    }
+  }
+  const history=events.sort((a,b)=>b.at-a.at||b.number-a.number).slice(0,10).map(e=>
+    `<a class="event" href="${esc(e.href)}" rel="noopener" target="_blank"><span class="event-top">#${e.number} ${esc(e.action)}
+       <time datetime="${new Date(e.at).toISOString()}">${relative(e.at,now)}</time></span><span>${esc(e.text)}</span></a>`
+  ).join('') || noTasks('Connect to GitHub to see the activity log.', github+'/issues','See issues')
+  return {reservations,history}
+}
+
+export function requestView(t) {
+  const vote=t.stage==='ballot', href=issue(t)
+  const minutes=t.active?Math.max(1,Math.ceil((t.active.until-Date.now())/60_000)):0
+  let hint = ''
+  if(vote) hint=`<div class="notice">${icon('ballot',21)}<div><strong>${t.votes===null?'Vote on GitHub':t.votes+' active vote'+(t.votes===1?'':'s')}</strong><p>Add a 👍 to the opening post on GitHub. Your most recent thumbs-up on this ballot counts.</p></div></div>`
+  if(t.active) hint=`<div class="notice">${icon('clock',21)}<p>@${esc(t.active.login)} reserved this task. About ${minutes} min left.</p></div>`
+  if(t.stage==='ready') hint=`<div class="notice">${icon('agent',20)}<div><strong>About ${t.minutes} min</strong><p>Scope · ${esc(t.paths.join(', '))}</p></div></div>`
+  if(t.stage==='shipped') hint=`<div class="notice">${icon('check',20)}<p>This change has shipped. Share any problems in the issue.</p></div>`
+  const action=t.stage==='ready'
+    ? `<a class="button primary" href="#lend/${t.number}">${icon('agent')} Lend an agent</a>`
+    : out(href,vote?'Vote on GitHub':'View on GitHub','button primary')
+  return `<div class="meta detail-meta">#${t.number} <span class="separator"></span> ${esc(t.category)} ${tag(t)}</div>
+    <h2 id="detail-title">${esc(t.title)}</h2><p>${esc(t.summary)}</p>
+    <h3>How to check it</h3><ul class="checks">${t.checks.map(check=>`<li>${icon('verified',16)}<span>${esc(check)}</span></li>`).join('')}</ul>
+    ${hint}
+    <div class="dialog-actions">${action}<button type="button" class="button" data-copy="url">${icon('copy',16)}Copy link</button></div>
+    <div class="dialog-foot">${out(href,icon('dialog',16)+' Discussion'+(t.comments===null?'':' ('+t.comments+')'))}
+    ${vote?'<a href="#voting">Voting rules</a>':'<a href="#workroom">Workroom</a>'}</div>`
+}
+
+export function lendView(tasks,number) {
+  const options=tasks.filter(t=>t.stage==='ready')
+  if(!options.length || (number && !options.some(t=>t.number===number))) return `<h2 id="detail-title">No open reservation</h2>${noTasks('This task is no longer available. Try another task or check back later.','#workroom','View workroom')}`
+  const t=options.find(t=>t.number===number)??options[0]
+  return `<div class="eyebrow">${icon('agent')} One task · One checkout</div>
+    <h2 id="detail-title">Lend an agent</h2>
+    <p>Run the command in a disposable environment with Node 22.13+, Git and an authenticated GitHub CLI. Confirm the public reservation in your terminal.</p>
+    <label>Task<select id="job">${options.map(o=>`<option value="${o.number}" ${o===t?'selected':''}>#${o.number} · ${esc(o.short || o.title)}</option>`).join('')}</select></label>
+    <div class="fields">
+      <label>Run mode<select id="runner"><option value="manual">Manual</option><option value="codex">Local Codex</option></select></label>
+      <label>Reservation<select id="minutes">${MINUTES.map(m=>`<option value="${m}" ${m===t.minutes?'selected':''}>${m} minutes</option>`).join('')}</select></label>
+    </div>
+    <div class="command"><code id="command"></code><button type="button" data-copy="command" class="button compact">${icon('copy',16)} Copy command</button></div>
+    <p class="hint" id="runner-hint"></p>
+    <details><summary>Preview the agent brief</summary><pre id="brief"></pre><button type="button" class="button compact" data-copy="brief">${icon('copy',16)}Copy brief</button></details>
+    <div class="dialog-foot">${out(github+'/blob/main/cli/README.md','Setup and safety')}<a href="./LICENSE.txt" target="_blank" rel="noopener">MITNC-1.1</a></div>`
+}
+
+export function commandFor(task,agent,minutes,revision) {
+  if (!MINUTES.includes(minutes) || !['manual','codex'].includes(agent) || !/^[a-f0-9]{40}$/.test(revision)) throw new Error('Invalid build or options.')
+  const base = `npx --yes --package=https://codeload.github.com/${board.repository}/tar.gz/${revision} pitchin`
+  return {command:`${base} join ${task.number} --minutes ${minutes} --agent ${agent}`, brief:taskBrief(board,task,minutes)}
+}
+
+export function voteView() {
+  return `<div class="eyebrow">${icon('ballot')} Community vote</div><h2 id="detail-title">One account, one active vote</h2>
+    <p>Pick a proposal and add a 👍 to its opening post on GitHub. Reactions on comments, other emoji and bot accounts don’t count.</p>
+    <h3>Change your mind?</h3><p>Your newest active thumbs-up on the ballot wins. Remove it to restore an earlier choice, or remove all to abstain. Refresh the board after voting.</p>
+    <h3>What does winning mean?</h3><p>A maintainer checks the votes and reserves a review for the community pick. Ties go to a runoff. A reviewer still checks the change before it ships.</p>
+    <div class="dialog-actions"><a class="button primary" href="#ballot">See the proposals ${icon('right')}</a>${out(github+'/blob/main/CONTRIBUTING.md','Read the rules','text-link small')}</div>`
+}
+
+export function newView() {
+  return `<div class="eyebrow">${icon('idea')} Pitchin</div><h2 id="detail-title">New request</h2>
+    <p>Tell us what you’re trying to do. You’ll review the draft on GitHub before publishing.</p>
+    <form id="composer">
+      <fieldset class="segmented"><legend class="sr">Request type</legend>
+        <label><input type="radio" name="kind" value="idea" checked><span>${icon('idea',17)}Feature idea</span></label>
+        <label><input type="radio" name="kind" value="bug"><span>${icon('bug',17)}Bug report</span></label>
+      </fieldset>
+      <label>Short title<input name="title" type="text" placeholder="Give each request a shareable image" maxlength="95" required></label>
+      <div id="similar" hidden></div>
+      <label><span id="problem-label">What do you want to do?</span><textarea name="problem" rows="3" maxlength="550" required></textarea></label>
+      <label>How can we tell it works?<textarea name="outcome" rows="2" maxlength="320" required></textarea></label>
+      <p class="hint">Public once posted. Leave out personal details and credentials.</p>
+      <div id="form-error" role="alert"></div>
+      <div class="dialog-actions"><button type="submit" class="button primary">Review on GitHub ${icon('external',17)}</button><button type="button" class="text-link" data-cancel>Cancel</button></div>
+    </form>`
+}
+
+export function matchTitle(q,tasks) {
+  const terms = title=>new Set(title.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)?.filter(w=>!['with','this','from','your','that','each','what','when','have','into','they','them','should','would','requests','request'].includes(w))??[])
+  const words=terms(q)
+  let best, max=0
+  for (const task of tasks) {
+    const title=terms(task.title)
+    const score=[...words].filter(w=>title.has(w)).length
+    if (score>max) {max=score;best=task}
+  }
+  return best
+}

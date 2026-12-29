@@ -4,6 +4,20 @@ import {execFileSync} from 'node:child_process'
 import board from '../project/board.json' with {type:'json'}
 import {execute,parse} from '../cli/commands.mjs'
 import {agentEnv} from '../cli/runner.mjs'
+import {serverClock} from '../cli/clock.mjs'
+
+test('GitHub timestamps govern leases when a donor clock is slow or fast',()=>{
+  const start=Date.parse('2026-12-29T19:15:00Z')
+  let time=start-75_000
+  const clock=serverClock(()=>time)
+  assert.deepEqual(clock.read('HTTP/2.0 200 OK\r\nDate: Tue, 29 Dec 2026 19:15:00 GMT\r\n\r\n{"a":2}'),{a:2})
+  assert.equal(clock.now(),start)
+  time+=60_000
+  assert.equal(clock.now(),start+60_000)
+  time+=600_000
+  clock.read('HTTP/2 200 OK\ndate: Tue, 29 Dec 2026 19:16:02 GMT\n\n[]')
+  assert.equal(clock.now(),start+62_000)
+})
 
 function setup() {
   const comments=[]

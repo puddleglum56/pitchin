@@ -18,6 +18,7 @@
     {
       "number": 2,
       "title": "Give every request a shareable preview image",
+      "short": "Shareable previews",
       "stage": "ready",
       "category": "Design",
       "minutes": 30,
@@ -36,6 +37,7 @@
     {
       "number": 3,
       "title": "Add keyboard shortcuts for browsing requests",
+      "short": "Keyboard shortcuts",
       "stage": "ready",
       "category": "Accessibility",
       "minutes": 20,

@@ -15,9 +15,42 @@ Pitchin is starting as a small, public experiment. A project should be able to w
 - **Lend an agent.** Pick a `pitchin:ready` issue. Review the scope and agree on a time limit before starting. Only submit a change you have reviewed yourself.
 - **Try the result.** Share a reproduction, a screenshot without sensitive information, or a test result on the issue.
 
+## Run the board locally
+
+Git and Node.js 22.13+ are required. This project uses Node 24 in CI.
+
+```sh
+git clone https://github.com/puddleglum56/pitchin.git
+cd pitchin
+npm ci --ignore-scripts
+npm run dev
+```
+
+Open [the local board](http://127.0.0.1:4173/pitchin/). Run `npm run build` after editing. Add `-- --live` to include current GitHub metadata in the generated HTML.
+
+## Try a volunteer session
+
+```sh
+node cli/pitchin.mjs list
+node cli/pitchin.mjs join 2 --minutes 20 --plan
+```
+
+The preview is read-only. Read the [donor guide](cli/README.md) before reserving a task or starting a coding agent. The site’s lending dialog generates a one-line command for a specific Git revision.
+
+## Verify a change
+
+```sh
+npm test
+npx playwright install --only-shell chromium
+npm run check
+```
+
+The full suite exercises the shared voting and reservation rules, build size limits, responsive pages, accessibility and the GitHub handoff. No model calls or public comments are needed to run the tests.
+
 ## Project files
 
 - [Project brief and approved work](project/board.json)
+- [Hosting and design decisions](ARCHITECTURE.md)
 - [Contribution and review rules](CONTRIBUTING.md)
 - [Pitcheon, the project mascot](art/)
 

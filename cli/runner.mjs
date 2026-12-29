@@ -9,7 +9,7 @@ export function runCodex(spawn,cwd,brief,limit) {
   if (process.platform === 'win32') throw new Error('Use manual mode on Windows or run in WSL.')
   return new Promise((resolve,reject)=>{
     const child = spawn('codex',[
-      'exec','--ephemeral','--ignore-user-config','--ignore-rules','--no-subagents',
+      'exec','--ephemeral','--ignore-user-config','--no-subagents',
       '--sandbox','workspace-write','--web-search','disabled',
       '-c','approval_policy="never"','-c','sandbox_workspace_write.network_access=false','-'
     ],{cwd, env:agentEnv(process.env),stdio:['pipe','inherit','inherit'],shell:false,detached:true})

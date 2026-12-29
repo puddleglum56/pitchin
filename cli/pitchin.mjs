@@ -8,16 +8,18 @@ import board from '../project/board.json' with {type:'json'}
 import {parse,execute} from './commands.mjs'
 import {validateBoard} from '../lib/protocol.mjs'
 import {runCodex} from './runner.mjs'
+import {serverClock} from './clock.mjs'
 
 function call(file,args,options={}) {
   return execFileSync(file,args,{encoding:'utf8',timeout:45_000,maxBuffer:16*1024*1024,stdio:['ignore','pipe','pipe'],...options})
 }
 
 const repo = 'repos/' + board.repository
-const api = (route,extra=[]) => JSON.parse(call('gh',['api','--hostname','github.com', route,...extra]))
+const clock = serverClock()
+const api = (route,extra=[]) => clock.read(call('gh',['api','--include','--hostname','github.com', route,...extra]))
 const here = name => repo + (name ? '/' + name : '')
 const io = {
-  now:Date.now,
+  now:clock.now,
   read:name => api(here(name)),
   me:()=>api('user'),
   post:(route,body)=>api(here(route),['--method','POST','--raw-field','body=' + body]),
@@ -29,6 +31,7 @@ const io = {
     finally { rl.close() }
   },
   prepare(task,agent) {
+    if (agent === 'codex' && process.platform === 'win32') throw new Error('Use manual mode on Windows or run in WSL.')
     if (agent === 'codex') call('codex',['--version'])
     call('git',['--version'])
     const revision = api(here('commits/main')).sha
