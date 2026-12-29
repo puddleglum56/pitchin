@@ -5,7 +5,7 @@ import {icon} from './icons.mjs'
 export const github = 'https://github.com/' + board.repository
 export const esc = input => String(input).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 const issue = task => github + '/issues/' + task.number
-const status = {ready:'Available',ballot:'For a vote',claimed:'Reserved',building:'Under way',review:'In review',shipped:'Shipped',paused:'Paused',closed:'Closed'}
+const status = {ready:'Approved',ballot:'For a vote',claimed:'Reserved',building:'Under way',review:'In review',shipped:'Shipped',paused:'Paused',closed:'Closed'}
 const categories = {Design:['picture','lilac'],Accessibility:['keyboard','mint'],Platform:['rocket','peach'],Feedback:['dialog','blue']}
 const rank = ['ready','claimed','building','review','shipped','paused','closed']
 export const order = tasks => tasks.filter(t=>t.stage!=='ballot').sort((a,b)=>rank.indexOf(a.stage)-rank.indexOf(b.stage)||a.number-b.number)
@@ -140,7 +140,7 @@ export function newView() {
         <label><input type="radio" name="kind" value="idea" checked><span>${icon('idea',17)}Idea</span></label>
         <label><input type="radio" name="kind" value="bug"><span>${icon('bug',17)}Bug</span></label>
       </fieldset>
-      <label>Issue title<input name="title" type="text" placeholder="Returning to the board clears my filter" maxlength="95" required></label>
+      <label>Issue title<input name="title" type="text" placeholder="Back resets my filter" maxlength="95" required></label>
       <div id="similar" hidden></div>
       <label><span id="problem-label">What are you trying to do?</span><textarea name="problem" rows="3" maxlength="550" required></textarea></label>
       <label>What result would you expect?<textarea name="outcome" rows="2" maxlength="320" required></textarea></label>

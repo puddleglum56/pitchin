@@ -80,7 +80,7 @@ export function parse(argv,env={},board={}) {
     if (positional.length !== 3 || !kinds.includes(positional[1])) throw new Error('Use pitchin message NUMBER KIND "TEXT". See pitchin help for the kinds.')
     flags.body = positional.pop().trim()
     flags.kind = positional.pop()
-    if (!flags.body || flags.body.length>1000 || /[\x00-\x08\x0b-\x1f\x7f]/.test(flags.body)) throw new Error('Write a nonempty plain-text note of at most 1,000 characters.')
+    if (!flags.body || flags.body.length>1000 || /[\x00-\x08\x0b-\x1f\x7f]/.test(flags.body)) throw new Error('Write a nonempty plain-text note. The limit is 1,000 UTF-16 code units; some emoji count as two.')
     if (/(?:pit_|gh[pousr]_|github_pat_)[a-z0-9_]{16,}/i.test(flags.body)) throw new Error('This note looks like it contains a token. Remove it before posting publicly.')
   }
   const n = ['list','projects'].includes(command) ? 0 : command === 'handoff' ? 2 : 1

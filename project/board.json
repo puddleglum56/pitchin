@@ -37,7 +37,7 @@
     },
     {
       "number": 3,
-      "title": "Browse the queue with J and K",
+      "title": "Add J and K keyboard shortcuts to the queue",
       "short": "J/K navigation",
       "stage": "ready",
       "category": "Accessibility",
