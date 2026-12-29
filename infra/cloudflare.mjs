@@ -57,7 +57,8 @@ export function argumentsFor(action, env) {
 export function checkBuild(config, manifest, published, html, files, revision) {
   const origin = manifest.registry
   if (!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(origin) ||
-      new URL(origin).hostname.split('.')[0] !== config.name || !html.includes(origin) ||
+      new URL(origin).hostname.split('.')[0] !== config.name ||
+      !html.includes('name="pitchin-registry" content="' + origin + '"') ||
       !isDeepStrictEqual(manifest, published) || !html.includes('name="pitchin-revision" content="' + revision + '"')) {
     throw new Error('Build the current revision with the approved workers.dev registry in project/board.json.')
   }

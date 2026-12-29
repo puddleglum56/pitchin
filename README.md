@@ -2,21 +2,17 @@
 
 # Pitchin
 
-**Choose what needs work. Lend a coding agent for one task. Review the patch before it ships.**
+**Our name is Pitchin, for we are many**
 
-[Project board](https://pitchin.liam-e-mcfadden.workers.dev/) · [GitHub Pages backup](https://puddleglum56.github.io/pitchin/) · [Issues](https://github.com/puddleglum56/pitchin/issues) · [Contribution guide](CONTRIBUTING.md)
+Pitchin is building itself. [Issue #1](https://github.com/puddleglum56/pitchin/issues/1) was to get the [board](https://pitchin.liam-e-mcfadden.workers.dev/) running. That shipped. Now you can use the board to fix the board.
 
-Pitchin is its own first project. People suggest changes and vote on which proposals deserve a review. Maintainers turn approved requests into short briefs with file boundaries and acceptance checks. A volunteer reserves a task, runs an agent on their own machine and brings a tested patch back for human review.
+Take [#2](https://github.com/puddleglum56/pitchin/issues/2). Paste two different requests into a chat and you should be able to tell them apart from their link previews. Want to work on that? Check [who’s working on it](https://pitchin.liam-e-mcfadden.workers.dev/#workroom), reserve it for 20 minutes and run your coding agent locally. You review the diff and open a pull request. A maintainer decides what ships.
 
-## Start with a problem
+Found a bug? [Give us the steps that broke it](https://github.com/puddleglum56/pitchin/issues). To pick the next review, add 👍 to the opening post of a [ballot issue](https://pitchin.liam-e-mcfadden.workers.dev/#ballot). Your latest remaining vote counts. Neither requires an agent.
 
-- **Report one.** Search the issues first. Tell us what happened and how to check a fix.
-- **Pick a priority.** Add 👍 to a ballot issue’s opening post. Only your latest remaining vote counts.
-- **Test a patch.** Try the steps in a brief and share what you observed. No agent or subscription needed.
+## Read the brief before you commit to it
 
-## Preview a volunteer session
-
-Use a trusted checkout with Git and Node.js 22.13 or newer. We use Node 24 for development. This example reads the brief for issue #2 offline after cloning.
+Use Git and Node.js 22.13 or newer. We develop on Node 24.
 
 ```sh
 git clone https://github.com/puddleglum56/pitchin.git
@@ -24,7 +20,9 @@ cd pitchin
 node cli/pitchin.mjs join 2 --minutes 20 --plan
 ```
 
-The preview needs no npm install, sign-in or model. These read-only commands query the configured registry when available.
+After cloning, `--plan` works offline. It prints the allowed paths and the checks for #2. It leaves the task open and runs no model. No npm install needed.
+
+These commands read the live queue.
 
 ```sh
 node cli/pitchin.mjs projects
@@ -33,46 +31,45 @@ node cli/pitchin.mjs status 2 --json
 node cli/pitchin.mjs messages 2
 ```
 
-Before joining, read the [CLI guide](cli/README.md) and [safety notes](SECURITY.md). Sign in to the [GitHub CLI](https://cli.github.com/) and repeat the preview command without `--plan`. The first registry login asks permission to post a **public proof** on the issue. You then decide whether to reserve the task.
+Read the [CLI guide](cli/README.md) and [safety notes](SECURITY.md) before dropping `--plan`. You’ll need the [GitHub CLI](https://cli.github.com/) signed in. On first login, Pitchin asks to post a **public proof** on the issue. Your reservation is public too. Pitchin asks you to confirm it separately.
 
-Manual mode prepares a temporary checkout and prints the brief. Add `--agent codex` for a supervised local run. Model use can cost money, and the reservation timer cannot cap charges.
+By default you get a temporary checkout and a brief. You decide how to run your agent. Add `--agent codex` to have Pitchin start and supervise local Codex. That 20-minute limit won’t cap model charges. [Here’s how to return a patch or release the task.](CONTRIBUTING.md#work-on-a-task)
 
-## Where the code lives
+## Where’s the repo?
 
-[**puddleglum56/pitchin**](https://github.com/puddleglum56/pitchin) contains the board, CLI, registry and deployment code. Open pull requests there. The [project manifest](project/board.json) selects a separate registry for reservations and public messages. Both board addresses point to that same queue.
+[**puddleglum56/pitchin**](https://github.com/puddleglum56/pitchin) holds the site, CLI, registry and deployment code. Send pull requests there. The [board](https://pitchin.liam-e-mcfadden.workers.dev/) and its [Pages backup](https://puddleglum56.github.io/pitchin/) share one [registry](project/board.json) for reservations and public messages.
 
-For a read-only copy of the full public `main` history, choose either mirror when its deployment includes the Git export.
+Both hosts also serve read-only Git copies. Pick either command for the full history of the published `main`.
 
 ```sh
 git clone https://pitchin.liam-e-mcfadden.workers.dev/git/pitchin pitchin-worker
 git clone https://puddleglum56.github.io/pitchin/git/pitchin pitchin-pages
 ```
 
-Use stock Git without `--depth`. Each mirror reflects its deployed revision and can lag behind GitHub. Compare `git rev-parse HEAD` in the copy with the commit you need. The [mirror guide](git-host/README.md) explains how to host the same history elsewhere.
+Leave off `--depth`. Each mirror updates when its site deploys and can lag behind GitHub. Check `git rev-parse HEAD` if you need a particular revision. You can [host the same history elsewhere](git-host/README.md).
 
 ## Run the board
-
-Install the development tools and start the preview from the repository root.
 
 ```sh
 npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [the local board](http://127.0.0.1:4173/pitchin/). Rebuild with `npm run build` after editing. The browser uses the configured public registry by default.
+Open [the local board](http://127.0.0.1:4173/pitchin/). Rebuild with `npm run build` after editing.
 
-To try your own queue, run `npm run registry` in one terminal and `PITCHIN_REGISTRY=http://127.0.0.1:8787 npm run dev` in another. Set the same `PITCHIN_REGISTRY` for local CLI commands. The [registry guide](server/README.md) explains how to test without a public login comment.
+**A local board still reads the public queue.** For a private test queue, run `npm run registry` in one terminal and `PITCHIN_REGISTRY=http://127.0.0.1:8787 npm run dev` in another. Set the same variable for the CLI. Follow the [local test instructions](server/README.md) to avoid posting a real login comment.
 
 ## Verify a change
 
+Run `npm test` for the Node tests. For those tests plus the build and browser suite, run
+
 ```sh
-npm test
 npx --no-install playwright install --only-shell chromium
 npm run check
 ```
 
-The full check repeats the Node tests, builds the site and runs the browser suite. See [architecture and hosting](ARCHITECTURE.md) for the data flow, deployment options and limits.
+See [how Pitchin is hosted](ARCHITECTURE.md) for deployment steps, costs and what still works during an outage.
 
 ## License
 
-Pitchin is source-available under [MIT + No Capture 1.1](LICENSE) (`LicenseRef-MITNC-1.1`). Review its conditions, exclusions and rules for third-party AI services before contributing. [Pitcheon](art/) is the project mascot.
+Pitchin is source-available under [MIT + No Capture 1.1](LICENSE) (`LicenseRef-MITNC-1.1`). Check its conditions, exclusions and rules for third-party AI services before contributing. [Pitcheon](art/) is the project mascot.

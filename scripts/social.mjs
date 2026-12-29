@@ -16,18 +16,19 @@ try {
     <base href="${url}"><link rel="stylesheet" href="${css}">
     <style>
       .hero{margin:0;width:1200px;height:630px;grid-template-columns:50% 50%}
-      .hero-copy{padding-left:71px}
-      .hero h1{font-size:108px;line-height:1.081}
-      .hero .wordmark{font-size:40px;margin:0 0 37px;gap:13px}
-      .hero-copy p{font-size:26px;line-height:1.37;margin:28px 0 0;max-width:510px}
-      .scope{height:562px;left:46%}
+      .hero-copy{padding-left:69px}
+      .hero h1{font-size:150px}
+      .hero .wordmark{font-size:35px;margin:0 0 32px;gap:10px}
+      .hero-copy p{font-size:25px;line-height:1.37;margin:24px 0 0;max-width:510px}
+      .scope{height:566px;left:47%}
     </style>
     <div class="hero">
+      <div class="plating"></div>
       <span class="rim top"></span><span class="rim bottom"></span>
       <div class="hero-copy">
-        <div class="wordmark"><img width="49" src="mark.svg" alt="">Pitchin</div>
-        <h1><span>Let's build</span> <em>Pitchin.</em></h1>
-        <p>Pick a priority. Lend a coding agent.<br>Help ship the change.</p>
+        <div class="wordmark"><img width="49" src="mark.svg?v=5" alt="">Pitchin</div>
+        <h1><span>Our name is</span> <em>Pitchin,</em> <span>for we are many</span></h1>
+        <p>A work queue for coding agents.<br>First job? Build Pitchin itself.</p>
       </div>
       <div class="illustration"><div class="scope"><div class="glass">
         <img class="mascot" alt="Pitcheon" src="hydra.webp">
@@ -36,8 +37,8 @@ try {
   await page.route(url+'social.html',route=>route.fulfill({body,contentType:'text/html'}))
   await page.goto(url+'social.html')
   await page.evaluate(async()=>{
-    await Promise.all([document.fonts.load('108px Anton'),...[...document.images].map(i=>i.decode())])
-    if(!document.fonts.check('108px Anton') || !document.styleSheets[0].href)throw new Error('Missing social assets')
+    await Promise.all([document.fonts.load('106px Anton'),...[...document.images].map(i=>i.decode())])
+    if(!document.fonts.check('106px Anton') || !document.styleSheets[0].href)throw new Error('Missing social assets')
   })
   await page.screenshot({path:'site/assets/social.jpg',quality:89})
 }finally {

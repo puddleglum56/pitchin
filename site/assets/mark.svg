@@ -1,5 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Pitchin">
-  <path fill="#7444DF" d="M5 33C4 26 2 15 7 7C11 1 19 2 19 9C19 15 14 24 5 33Z"/>
-  <path fill="#9875FA" d="M5 34C9 25 22 4 30 6C36 7 37 13 32 18C27 23 14 30 5 34Z"/>
-  <path fill="#5431BE" d="M4 35C14 28 32 21 36 26C41 34 24 39 4 35Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-1 -1 82 82" role="img" aria-label="Pitcheon">
+  <style>@media(max-width:25px){.detail{display:none}}</style>
+  <defs>
+    <g id="side">
+      <path d="M40 78 14 60l10 1-9-8-14 1 6-10 5-2q5-13 15-13 13 0 13 17Z"/>
+      <path fill="#07140c" stroke="none" d="m15 40 17-6-2 5a6 6 0 1 1-12 3z"/>
+      <g stroke="none" class="detail">
+        <circle cx="24" cy="41" r="2.8"/>
+        <path fill="#07140c" d="m5 51 11-4-3 3zm16-2 14 6-9-1z"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke="#07140c" stroke-width="3.5" stroke-linejoin="round">
+    <path fill="#b4ff9e" d="M40 51 23 31l5-4H8l6-9 9-3Q28 1 43 1Q61 1 61 19Q61 30 48 38Z"/>
+    <path fill="#07140c" stroke="none" d="m27 16 26-8-5 6a8 8 0 1 1-15 4z"/>
+    <g class="detail" stroke="none">
+      <circle fill="#b4ff9e" cx="40.5" cy="17" r="4"/>
+      <path fill="#07140c" d="m12 25 13-5-5 4z"/>
+    </g>
+    <g fill="#79ec91">
+      <use xlink:href="#side"/>
+      <use xlink:href="#side" transform="translate(80) scale(-1 1)"/>
+    </g>
+  </g>
 </svg>

@@ -1,5 +1,5 @@
 name: Report a bug
-description: Tell us where Pitchin got in your way.
+description: Something broke. Give the shortest steps to trigger it.
 title: "[Bug] "
 labels: [bug]
 body:
@@ -7,7 +7,7 @@ body:
     id: problem
     attributes:
       label: What happened?
-      description: Include the steps to reproduce it. Keep personal data and secrets out.
+      description: Include the exact command or clicks. Strip out personal data and secrets.
     validations:
       required: true
   - type: textarea

@@ -1,30 +1,31 @@
 import {MINUTES, replay, stageFor, taskBrief} from '../lib/protocol.mjs'
 import {currentTasks, eventsFor, snapshot} from '../lib/github.mjs'
 
-export const help = `Pitchin · one task at a time
+export const help = `Pitchin CLI
 
-  pitchin list [--json]                    Show the project board
-  pitchin show NUMBER [--minutes 20]       Read a reviewed brief
-  pitchin status NUMBER [--json]           Check the task and reservation
-  pitchin join NUMBER [--minutes 20]       Reserve and prepare a clean checkout
-  pitchin release NUMBER                   Let another contributor take over
-  pitchin handoff NUMBER PR_NUMBER         Link your open pull request and release
+  pitchin list [--json]                    List tasks and who holds them
+  pitchin show NUMBER [--minutes 20]       Read the scope and checks
+  pitchin status NUMBER [--json]           Check who holds a task and until when
+  pitchin join NUMBER [--minutes 20]       Reserve a task and check out the code
+  pitchin release NUMBER                   End your reservation
+  pitchin handoff NUMBER PR_NUMBER         Link your open PR and end the reservation
 
 Join options
   --agent manual|codex     Print the brief (default) or start local Codex
-  --minutes 10|20|30|45|60 Reservation length and optional Codex run limit
-  --plan                   Show the plan without making changes or running a model
-  --yes                    Confirm the write and any requested local run
+  --minutes 10|20|30|45|60 Set the reservation length, including checkout time
+  --plan                   Read the brief offline. No reservation or model run.
+  --yes                    Skip confirmation for the public write and any Codex run
 
-Registry mode · board default or --registry URL [--project ID]
-  pitchin projects                         Discover hosted projects
-  pitchin login NUMBER                     Prove your identity with a GitHub comment
-  pitchin messages NUMBER [--before ID]    Read recent public messages
-  pitchin message NUMBER KIND "TEXT"       Post a message, optionally --reply-to ID
+Registry commands · use the board default or --registry URL [--project ID]
+  pitchin projects                         List projects and repositories
+  pitchin login NUMBER                     Post a public login proof on a GitHub issue
+  pitchin messages NUMBER [--before ID]    Read up to 50 public messages
+  pitchin message NUMBER KIND "TEXT"       Post publicly. Add --reply-to ID to reply.
   Kinds: update, question, blocker, answer, handoff
 
-Without a registry, reservations are comments on the Pitchin GitHub repository.
-Review the license and brief first. No commit, push, merge or transcript upload.`
+Reservations are public. Without a registry, Pitchin posts GitHub issue comments.
+Check the brief and license before joining. The timer cannot cap model charges.
+Pitchin does not commit, push, merge or upload your transcript.`
 
 const kinds = ['update','question','blocker','answer','handoff']
 function validId(value) {
@@ -55,10 +56,10 @@ export function parse(argv,env={},board={}) {
     const value = args.shift()
     if (!value || value.startsWith('-')) throw new Error('Missing value for '+arg+'.')
     if (key === 'minutes') {
-      if (!MINUTES.includes(+value)) throw new Error('Choose a time limit of ' + MINUTES.join(', ') + ' minutes.')
+      if (!MINUTES.includes(+value)) throw new Error('Set --minutes to ' + MINUTES.join(', ') + '.')
       flags.minutes = +value
     } else if (key === 'agent') {
-      if (!['manual','codex'].includes(value)) throw new Error('Choose manual or codex.')
+      if (!['manual','codex'].includes(value)) throw new Error('Use --agent manual or --agent codex.')
       flags.agent = value
     } else if (key === 'before' || key === 'reply-to') {
       if (!validId(value)) throw new Error('Expected a positive message ID.')
@@ -69,7 +70,7 @@ export function parse(argv,env={},board={}) {
     throw new Error('A configured registry must be a valid URL.')
   }
   if (!flags.registry && (env.PITCHIN_TOKEN || flags.project || ['projects','login','messages','message'].includes(command))) {
-    throw new Error('Specify --registry URL to use the hosted project service.')
+    throw new Error('No registry configured. Supply --registry URL.')
   }
   flags.project ??= 'pitchin'
   if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(flags.project)) throw new Error('Invalid project ID.')
@@ -108,7 +109,7 @@ function githubQueue(board,io) {
       const today = Math.floor(io.now()/86_400_000)
       const used = fresh.history.filter(e=>e.user===me.id && e.action==='claim' && Math.floor(e.time/86_400_000)===today)
         .reduce((sum,event)=>sum+event.minutes,0)
-      if (used + minutes > 60) throw new Error('The per-account reservation limit is 60 minutes per task per UTC day.')
+      if (used + minutes > 60) throw new Error('This claim would exceed 60 minutes for this task today. The limit resets at midnight UTC.')
       const claim = await post(task,'/pitchin claim ' + minutes)
       io.log('Public claim · ' + claim.html_url)
       return claim.id
@@ -142,12 +143,12 @@ export async function execute(board, args, io) {
     return args.json ? tasks : tasks.map(line).join('\n')
   }
   const task = board.tasks.find(t => t.number === number)
-  if (!task) throw new Error('This task is not in the reviewed project manifest.')
+  if (!task) throw new Error('Task #'+number+' is missing from the reviewed board. Run pitchin list.')
   if (['messages','message','login'].includes(command)) return queue.communicate(task,args,io)
   const minutes = args.minutes ?? task.minutes
   const brief = task.stage === 'ready' ? taskBrief(board, task, minutes) : [line(task),task.summary,...task.checks].join('\n')
   if (command === 'show') return args.json ? task : brief
-  if (command === 'join' && task.stage !== 'ready') throw new Error('This request is not approved for agents.')
+  if (command === 'join' && task.stage !== 'ready') throw new Error('Task #'+number+' is not approved for agents.')
   if (args.plan) return brief + '\n\nPlan only. No reservation, checkout or model run.'
   const lease = await queue.live(task)
   if (command === 'status') {
@@ -155,51 +156,51 @@ export async function execute(board, args, io) {
     return args.json ? result : line(result) + (result.active ? ' until ' + new Date(result.active.until).toISOString() : '')
   }
   if (command === 'join' && (lease.stage!=='ready' || lease.active)) {
-    throw new Error('This task is no longer available. Run pitchin list.')
+    throw new Error('Task #'+number+' is no longer available. Run pitchin list.')
   }
   const me = await queue.me(task,io)
   const where = queue.origin ? queue.origin+'/'+args.project : 'GitHub'
   const suffix = queue.origin ? ' --registry '+queue.origin+' --project '+args.project : ''
   const release = 'pitchin release '+number+suffix
   if (command !== 'join') {
-    if (lease.active?.user !== me.id) throw new Error('There is no active claim by your account.')
+    if (lease.active?.user !== me.id) throw new Error('You have no active claim on #'+number+'.')
     if (pr) await queue.verifyPR?.(pr,me)
-    const body = pr ? '/pitchin handoff #' + pr : '/pitchin release'
-    await confirm(io,args,`Post “${body}” for ${board.repository}#${number} on ${where} as @${me.login}?`)
+    const action = pr ? 'Link PR #' + pr + ' and release' : 'Release'
+    await confirm(io,args,`This action is public on ${where}.\n${action} ${board.repository}#${number} as @${me.login}?`)
     if ((await queue.live(task)).active?.id !== lease.active.id) throw new Error('Your original claim ended. Nothing posted.')
     return queue.finish(task,lease.active.id,pr)
   }
   await confirm(io,args,[
     brief, '',
-    `Reserve #${number} for ${minutes} minutes publicly on ${where} as @${me.login}.`,
-    'Create a separate checkout of https://github.com/' + board.repository + '.',
-    agent === 'codex' ? 'Start local Codex. This can consume your plan or API budget.' : 'No model will start. Use your preferred agent in the new checkout.',
-    'If setup or Codex fails, try to release this reservation automatically.',
-    'Only continue on a trusted machine with a project you have reviewed. Proceed?'
+    `Reserve #${number} for ${minutes} minutes as @${me.login}. The reservation is public on ${where}.`,
+    'Check out https://github.com/' + board.repository + ' in a temporary directory.',
+    agent === 'codex' ? 'Start local Codex on your account. The time limit cannot cap charges.' : 'Print the brief. No model will start.',
+    'If setup or the run fails, Pitchin will try to release this reservation publicly.',
+    'Use a trusted machine and review the repository first. Proceed?'
   ].join('\n'))
   const revision = await io.prepare(task,agent)
   const fresh = await queue.live(task)
-  if (fresh.stage !=='ready' || fresh.active) throw new Error('Another contributor or maintainer changed this task. No reservation was posted.')
+  if (fresh.stage !=='ready' || fresh.active) throw new Error('Task availability changed. No reservation posted.')
   const id = await queue.claim(task,minutes,me,fresh)
   const owned = active => active && active.id===id && active.user===me.id
   async function verify() {
     const state = await queue.live(task)
-    if (state.stage!=='ready' || !owned(state.active)) throw new Error('Could not verify that your claim won. No agent started. Check status before retrying.')
+    if (state.stage!=='ready' || !owned(state.active)) throw new Error('Could not verify your reservation. No agent started. Run pitchin status '+number+suffix+' before retrying.')
     return state.active
   }
   try {
     const verified = await verify()
-    io.log('Reservation ends ' + new Date(verified.until).toISOString() + '. Release early with ' + release + '.')
+    io.log('Reservation ends ' + new Date(verified.until).toISOString() + '. To release it early, run\n  ' + release)
     const path = await io.checkout(revision, task)
     io.log('Checkout · ' + path + '\nBase commit · ' + revision)
     const active = await verify()
     const remaining = Math.min(minutes * 60_000, Math.min(active.until,verified.until) - queue.now())
     if (remaining < 1000) throw new Error('Reservation expired before the run could start.')
-    io.log('Review git status --short and git diff '+revision+' in the checkout. Test the patch, then open a PR from your own fork.')
-    io.log('Before expiry, link your open PR with pitchin handoff '+number+' PR_NUMBER'+suffix+'. Nothing is pushed automatically.')
+    io.log('Pitchin does not push changes. Check the diff and untracked files in the checkout.\n  git status --short\n  git diff '+revision)
+    io.log('Test the patch. If you open a PR from your fork, link it before the reservation ends.\n  pitchin handoff '+number+' PR_NUMBER'+suffix)
     if (agent === 'manual') return brief
     await io.run(path, brief, remaining,task)
-    return 'Agent stopped. Review the local diff and release the reservation when done.'
+    return 'Codex stopped. Review the diff, then link a PR or release the task.'
   } catch (error) {
     try {
       if (owned((await queue.live(task)).active)) {
@@ -207,7 +208,7 @@ export async function execute(board, args, io) {
         io.log('Released your reservation after the failure.')
       }
     } catch {
-      io.log('Automatic release failed. Check status and use '+release+' if still assigned.')
+      io.log('Could not confirm release. Check your reservation before retrying.\n  pitchin status '+number+suffix+'\nIf you still hold it, run\n  '+release)
     }
     throw error
   }

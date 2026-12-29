@@ -163,13 +163,13 @@ export function registryClient(args) {
       const target = board.repository+'#'+number+' on '+origin+'/'+project
       if (command==='message') {
         const actor = await me()
-        await confirm(io,args,'Post a public '+kind+(replyTo?' in reply to #'+replyTo:'')+' as @'+actor.login+' for '+target+'?\n'+body)
+        await confirm(io,args,'Public message for '+target+'\n'+body+'\nPost as @'+actor.login+' ('+kind+(replyTo?', reply to #'+replyTo:'')+')?')
         const {message} = await request(route,{kind,body,replyTo},true)
-        return 'Posted message #'+message.id+'.'
+        return 'Posted public message #'+message.id+' on task #'+number+'.'
       }
       const actor = await io.me()
       if (actor.type!=='User') throw new Error('Use a personal GitHub account.')
-      await confirm(io,args,'Post a public GitHub login proof as @'+actor.login+' for '+target+'? Save a private session in ~/.pitchin?')
+      await confirm(io,args,'Sign in to '+origin+' for '+project+'. Your GitHub token stays with gh.\nPost a public GitHub login proof as @'+actor.login+' on '+board.repository+'#'+number+' and save a private session in ~/.pitchin?')
       session.prepare()
       const secret = randomBytes(32).toString('hex')
       const proof = hash([origin,project,secret].join('\n'))

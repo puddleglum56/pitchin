@@ -39,7 +39,7 @@ function changes(before,after,task,log) {
   const paths = [...new Set([...before.keys(),...after.keys()])].filter(p=>before.get(p)!==after.get(p))
   const outside = p=>!task.paths.some(scope=>p===scope || (scope.endsWith('/') && p.startsWith(scope)))
   const warnings = paths.filter(outside)
-  log('Files touched (metadata) · '+paths.length+' including '+warnings.length+' outside the requested paths.')
+  log('Files touched (by metadata) · '+paths.length+' total, '+warnings.length+' outside scope.')
   for (const p of [...warnings,...paths.filter(p=>!outside(p))].slice(0,40)) {
     const status = !before.has(p) ? 'added' : !after.has(p) ? 'removed' : 'touched'
     log((outside(p)?'OUT OF SCOPE · ':'')+status+' '+printable(p).slice(0,300))
@@ -69,7 +69,7 @@ export function workspace(repository,log) {
       const manifest = api(here('contents/project/board.json?ref=' + revision))
       const latest = JSON.parse(Buffer.from(manifest.content,'base64').toString('utf8'))
       if (latest.repository !== repository || !isDeepStrictEqual(latest.tasks.find(t=>t.number===task.number),task)) {
-        throw new Error('The approved brief changed. Refresh the board to get the newest command.')
+        throw new Error('The brief differs from main. Refresh the board and review the new scope before retrying.')
       }
       return revision
     },
@@ -82,7 +82,7 @@ export function workspace(repository,log) {
         git('remote','add','upstream','https://github.com/'+repository+'.git')
         git('fetch','--depth=1','--no-tags','upstream',revision)
         git('checkout','-q','-B','pitchin-'+task.number,revision)
-        if (git('rev-parse','HEAD').trim()!==revision) throw new Error('Checkout changed unexpectedly. Stopping.')
+        if (git('rev-parse','HEAD').trim()!==revision) throw new Error('The checkout does not match the requested commit. Stopping.')
         return path
       } catch (error) {
         rmSync(path,{recursive:true,force:true})

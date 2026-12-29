@@ -33,7 +33,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-fund --no-audit
-      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npx --no-install playwright install --with-deps --only-shell chromium firefox
       - run: npm run check
       - name: Build with a fresh public board snapshot
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

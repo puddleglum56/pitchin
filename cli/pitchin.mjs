@@ -9,7 +9,7 @@ import {registryClient} from './registry.mjs'
 
 const clean = value => String(value).replace(/[\p{Cc}\p{Cf}]/gu,c=>c==='\n'||c==='\t'?c:'?')
 async function confirm(message) {
-  if (!process.stdin.isTTY) throw new Error('A terminal is required for confirmation. Review the plan before using --yes.')
+  if (!process.stdin.isTTY) throw new Error('Open a terminal to confirm. Use --yes only if you authorize the public write and any requested Codex run.')
   const rl = createInterface({input:process.stdin,output:process.stderr})
   try { return /^y(es)?$/i.test((await rl.question(clean(message)+' [y/N] ')).trim()) }
   finally { rl.close() }
@@ -20,7 +20,7 @@ async function main(args) {
   if (args.plan) {
     const board = args.project==='pitchin' ? localBoard : JSON.parse(readFileSync('project/board.json','utf8'))
     const brief = await execute(validateBoard(board),args,{})
-    return args.registry ? 'Offline preview from local project/board.json. Verify the registry brief before joining.\n'+brief : brief
+    return args.registry ? 'Offline preview from project/board.json. Check the live brief before joining.\n'+brief : brief
   }
   if (args.command==='projects') return registry.projects()
   const board = registry ? await registry.board() : validateBoard(localBoard)

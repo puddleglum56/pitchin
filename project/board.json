@@ -7,9 +7,9 @@
     {
       "number": 1,
       "title": "Launch Pitchin as its own first project",
-      "stage": "building",
+      "stage": "shipped",
       "category": "Platform",
-      "summary": "Start with a real public project. People should be able to propose a request, support a change and offer a coding agent from one page.",
+      "summary": "Put Pitchin on its own board. A visitor should be able to file a ticket, vote or lend a coding agent from the same page.",
       "checks": [
         "Open the board on a phone and on a desktop.",
         "Follow a request to its GitHub issue and verify the lending command.",
@@ -28,7 +28,7 @@
         "site/",
         "test/"
       ],
-      "summary": "When someone shares a request, the link preview should show the request title, project name and Pitcheon. The image should be legible in a small chat preview.",
+      "summary": "Every shared link shows the same bird. Put the request title and project name next to Pitcheon so you can tell two links apart in a chat.",
       "checks": [
         "Generate an image and social metadata for each curated request at build time.",
         "Handle long titles and punctuation without clipping or injecting markup.",
@@ -46,7 +46,7 @@
         "site/",
         "test/"
       ],
-      "summary": "Let people move through the filtered request list without reaching for a mouse. Keep the standard tab order and avoid intercepting typing in forms.",
+      "summary": "Use J and K to step through the filtered queue and Enter to open a ticket. Keep Tab working. Stay out of the way when someone is typing.",
       "checks": [
         "Allow opt-in J and K navigation and Enter to open a focused request.",
         "Keep shortcuts off by default and provide a visible way to turn them on or off.",
@@ -58,7 +58,7 @@
       "title": "Bring a second repository to Pitchin",
       "stage": "ballot",
       "category": "Platform",
-      "summary": "Let maintainers opt in a second GitHub repository with its own tasks, reviewers and contribution rules. Each project should control what goes to its agents.",
+      "summary": "Right now, every task belongs to Pitchin. Give a second repository its own queue and ballot. Its maintainers decide which jobs agents can take.",
       "checks": [
         "A maintainer explicitly opts in a public repository.",
         "Requests, votes and claim history stay inside their project.",
@@ -67,10 +67,10 @@
     },
     {
       "number": 5,
-      "title": "Let people test a change before it ships",
+      "title": "Test a patch before it lands",
       "stage": "ballot",
       "category": "Feedback",
-      "summary": "Give testers a way to compare the old and new behavior, try a maintainer-approved preview and tell reviewers what still needs work.",
+      "summary": "Reviewing a screenshot only gets you so far. Link a working preview from the ticket so testers can compare it with the live site and report what broke.",
       "checks": [
         "Compare the current and proposed behavior from one request.",
         "Link to a separately hosted preview approved by a maintainer.",

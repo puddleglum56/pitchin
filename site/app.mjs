@@ -99,7 +99,7 @@ async function refresh(interactive=false) {
   if(inFlight) return
   const now=Date.now()
   if(interactive && now-lastFetch<5000 && !githubOffline && !registryOffline)
-    return notify('Just checked the board. Try again in a few seconds.')
+    return notify('Just checked. Try again in five seconds.')
   const checkGithub=interactive || githubOffline || now-(data?.time??0)>=180_000
   const checkRegistry=registry && (interactive || now-lastRegistryFetch>=55_000)
   if (!checkGithub && !checkRegistry) return
@@ -125,7 +125,7 @@ async function refresh(interactive=false) {
   }
   try {
     await Promise.all(reads)
-    if(interactive) notify(githubOffline || registryOffline ? 'Some updates are unavailable.' : 'Updated the board.')
+    if(interactive) notify(githubOffline || registryOffline ? 'Partial update. Check the notice on the board.' : 'Board updated.')
   } finally {
     inFlight=false
     for(const btn of buttons) btn.removeAttribute('aria-busy')
@@ -135,7 +135,7 @@ async function refresh(interactive=false) {
 function setCommand() {
   const task=tasks.find(t=>t.number===Number($('#job').value))
   if (!task || task.stage!=='ready') {
-    $('#runner-hint').textContent='Availability changed. Check the workroom for another task.'
+    $('#runner-hint').textContent='This task is unavailable. Check the workroom.'
     $('#command').textContent=''
     $('#brief').textContent=''
     $('[data-copy=command]').disabled=true
@@ -148,8 +148,8 @@ function setCommand() {
   $('#brief').textContent=output.brief
   $('[data-copy=command]').disabled=false
   $('#runner-hint').textContent=mode.agent==='codex'
-    ?'After confirmation, starts your local Codex CLI and stops it at the deadline. Model usage can cost money. Review the local diff yourself.'
-    :'Prepares a checkout and prints the brief for Claude Code, OpenCode or another agent. The reservation expires automatically. You control when your agent stops.'
+    ?'Confirming the reservation also starts local Codex on your account. Checkout time counts. Pitchin signals Codex to stop at the deadline. The timer does not limit charges.'
+    :'Pitchin checks out the code and prints the brief. You start and stop your agent. Only the reservation expires. Your agent can keep running and incur charges.'
   if(registryOffline) $('#runner-hint').textContent='Registry unavailable. The CLI must verify a reservation before starting. '+$('#runner-hint').textContent
 }
 
@@ -163,7 +163,7 @@ function saveDraft() {
   const form=$('#composer')
   if (!form) return
   for (const [name,value] of new FormData(form)) draft[name]=value
-  $('#problem-label').textContent=draft.kind==='bug'?'What happened? Include steps to reproduce.':'What do you want to do?'
+  $('#problem-label').textContent=draft.kind==='bug'?'What happened? List the steps to reproduce it.':'What’s missing? Where would you use it?'
   $('#form-error').textContent=''
   showMatch()
 }
@@ -184,7 +184,7 @@ function initComposer() {
     }
     const url=requestURL(board,draft.kind,draft.title,draft.problem,draft.outcome)
     if(url.length>7000) {
-      $('#form-error').textContent='Please shorten your description before continuing.'
+      $('#form-error').textContent='This draft is too long for a GitHub link. Trim the description.'
       return
     }
     window.open(url,'_blank','noopener,noreferrer')
@@ -215,15 +215,15 @@ function renderRoute(changed=true) {
     if(el.hash==='#'+parentPage) el.setAttribute('aria-current','page')
     else el.removeAttribute('aria-current')
   }
-  let title={roadmap:'Community roadmap',guide:'How it works',workroom:'Workroom'}[parentPage]
+  let title={roadmap:'Work queue',guide:'Field manual',workroom:'Workroom'}[parentPage]
   if (opened) {
     let html
     if(page==='new') html=newView()
     if(page==='voting') html=voteView()
-    if(page==='lend') html=lendView(tasks,id)
+    if(page==='lend') html=lendView(tasks,id,registry)
     if(page==='request') {
       const t=tasks.find(task=>task.number===id)
-      html=t?requestView(t):'<h2 id="detail-title">Request unavailable</h2><p>This request isn’t on the approved board.</p><a href="#roadmap" class="text-link">Back to the board</a>'
+      html=t?requestView(t):'<h2 id="detail-title">Request unavailable</h2><p>That issue isn’t in this queue.</p><a href="#roadmap" class="text-link">Back to the board</a>'
     }
     $('#detail-body').innerHTML=html
     if(page==='new') initComposer()
@@ -275,7 +275,7 @@ async function copy(button) {
     el.remove()
   }
   const old=button.innerHTML
-  button.textContent='Copied!'
+  button.textContent='Copied'
   button.disabled=true
   setTimeout(()=>{button.innerHTML=old;button.disabled=false},1500)
 }

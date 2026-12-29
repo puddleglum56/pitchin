@@ -1,12 +1,12 @@
 name: Suggest a feature
-description: Propose a change and how to try it.
+description: Name one change and a way to test it.
 title: "[Idea] "
 labels: [enhancement]
 body:
   - type: textarea
     id: why
     attributes:
-      label: What are you trying to do?
+      label: What’s missing? Where would you use it?
     validations:
       required: true
   - type: textarea

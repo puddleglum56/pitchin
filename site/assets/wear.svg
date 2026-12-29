@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="384" viewBox="0 0 512 384" fill="#030604">
+  <defs>
+    <path id="pit" d="M3 4l2 1-1 1-2-1zM8 8h1v1H8zM12 3l2-2 3 1-4 1zM16 7l2-1 1 2-2 1zM11 6h1v1h-1zM8 12l2 1-3 1zM19 2h1v2h-1zM21 5l3-1-1 2zM28 1h2v1h-2zM24 9l2-1 1 2zM28 7h1v1h-1zM32 12l2 1-2 1zM38 2h1v1h-1zM6 21h1v1H6zM1 16h1v1H1z"/>
+    <g id="spray">
+      <use href="#pit" opacity=".9"/>
+      <use href="#pit" opacity=".55" transform="translate(21 17) rotate(-28) scale(.64)"/>
+      <use href="#pit" opacity=".45" transform="translate(62 25) rotate(158) scale(.42)"/>
+      <use href="#pit" opacity=".7" transform="translate(-20 16) scale(.57 .76)"/>
+      <path opacity=".36" d="M-7 8l7-3-2-4 4 1 1-3 6 3 7-3 5 2 8-1-4 3 7 1-3 1 5 4-5-1 3 5-9-2-2 4-3-1 2 4-9-3-2 3-1-6-5 2 1-4-6 2zM2 18l3 1-3 4-2-1zM24 22l3-2 7 3-4 2z"/>
+    </g>
+    <path id="flake" d="M0 1l4-2 3 1 7-1-3 2-3 1-2 2-1-2zM12 4l3-1 2 1-5 1zM-5 3l4-2v1zM23-3l7-1-5 2zM16-2h2v1h-2zM32-2l4-1-3 2zM7 7h1v1H7zM-3 8h2v1h-2z"/>
+    <g id="chip">
+      <use href="#flake" transform="translate(0 -1.1) scale(1.05 1.23)"/>
+      <use href="#flake" fill="#e5ddc2" opacity=".52"/>
+      <use href="#pit" transform="translate(-3 -9) scale(.8 .71)" opacity=".65"/>
+    </g>
+    <g id="scuff">
+      <path opacity=".35" d="M-22 2L8-1l4-2 25 1-9 2 13-1-1-2 25-2-7 2 6 1L21 1l8 1-9 1-8-1-6 2 3 1-12-1z"/>
+      <path d="M-36 2L4-1l6 1 2-1 23-1-6 1zM5 2l12-1 8 1zM42-3l54-4-43 4zM-8 7l51-4-20 2z"/>
+      <path fill="#cac6af" opacity=".38" d="M-22 2L7 0l-6 1zM10 0l8-1-4 1zM20 0l32-2-19 2-6-.4-6 1zM48-2l43-4-23 3zM-2 5l9-1 4 1zM8 7l44-5-32 4zM25 9l35-4-19 3z"/>
+    </g>
+    <g id="w">
+      <use href="#spray"/>
+      <use href="#spray" transform="translate(3 11) rotate(153) scale(.83)"/>
+      <use href="#spray" transform="translate(27 -8) rotate(13) scale(.5)"/>
+      <use href="#chip" transform="translate(8 12) rotate(-24) scale(.66)"/>
+      <use href="#scuff" transform="translate(34 15) rotate(-9) scale(.47 .64)"/>
+    </g>
+    <g id="dust">
+      <use href="#pit" transform="translate(3 6) rotate(39) scale(.61)"/>
+      <use href="#pit" transform="translate(87 2) rotate(121) scale(.49)"/>
+      <use href="#pit" transform="translate(37 33) rotate(72) scale(.58)"/>
+      <use href="#pit" transform="translate(98 56) rotate(159) scale(.81)"/>
+      <path d="M6 56h1v1H6zM24 38h2v1h-2zM54 26l2-2-1 2zM66 22h1v1h-1zM65 4h1v2h-1zM89 33l1 1-2 1zM13 65l2-1-1 2zM55 11h1v1h-1zM108 67h1v1h-1z"/>
+    </g>
+    <g id="spatter">
+      <use href="#dust"/>
+      <use href="#dust" transform="translate(151 18) scale(-.75 .72)" opacity=".71"/>
+      <use href="#dust" transform="translate(31 103) rotate(-85) scale(.54 .72)"/>
+      <use href="#dust" transform="translate(141 75) rotate(132) scale(.81)"/>
+    </g>
+    <path id="peel" d="M1 15l13-5-3-2 6 2 2-2-5-4 8 1 2-3 3 2-3 2 7-2 2-3 13 1-9 2-1 3-4-1-1 3-4-1-5 3 2 2-7-1 1 3-3-1-4 3 2-3zM10 20l5-3 1 3-2-1zM5 7l2 1-4 2zM27 15l5-5 7 1-4 2-2-1zM48 2l6-1-3 3zM46 12l-2-2 6-2zM5 19h1v1H5zM36 5l5 1-3 1zM58 2h3l-4 2zM39 16l2-2-3 5z"/>
+    <g id="nick">
+      <use href="#peel" transform="translate(-2 -2) scale(1.12 1.16)" opacity=".83"/>
+      <use href="#peel" fill="#ad8756" opacity=".55"/>
+      <use href="#flake" fill="#f1e0b0" opacity=".41" transform="translate(22 8) rotate(-18) scale(.76 .57)"/>
+      <use href="#spray" transform="translate(8 5) scale(1.03 .69)"/>
+      <use href="#dust" opacity=".6" transform="translate(-5 -4) scale(.74 .42)"/>
+    </g>
+    <g id="smear">
+      <path opacity=".36" d="M0 24q15-7 16-10l-1-3 7-1-3-2 12-2-1-3 7 2 6-4 4 2 29-2-10 3 7 1-2 2 16 3-14-1 2 4-9-3 5 3-7 2-11-2-2 3-4-2-2 4-8-2-3 2-1-2-11 5-6-2-8 5 1-3zM65 17l7-1 1 3zM8 14l4-4v2z"/>
+      <use href="#spray" transform="translate(27 5) scale(.97 .48)"/>
+      <path opacity=".45" d="M4 19q35-28 89-8Q38-5 4 19M19 17q31-21 73-4Q50-1 19 17M-7 35q9-15 23-17Q0 24-7 35M33 15q11-8 27-3l-14-1z"/>
+      <path opacity=".18" fill="#aeaa85" d="M12 17Q47-9 94 11Q49-7 12 17M42 10l10-3 8 2-6-1zM16 24l18-9-7 5z"/>
+    </g>
+    <g id="rim">
+      <use href="#w" transform="translate(47 12) rotate(-42) scale(.71)"/>
+      <use href="#scuff" transform="translate(246 3) rotate(11) scale(.83)"/>
+      <use href="#dust" transform="translate(337 -39) rotate(8)"/>
+      <use href="#spray" transform="translate(447 10) rotate(27) scale(.75)"/>
+    </g>
+    <g id="side">
+      <use href="#scuff" transform="translate(14 132) rotate(-31) scale(.85)"/>
+      <use href="#spray" transform="translate(-26 102) rotate(-19) scale(.77)"/>
+      <use href="#w" transform="translate(-15 290) rotate(48) scale(.72)"/>
+      <use href="#dust" transform="translate(-11 229) rotate(-95)"/>
+    </g>
+  </defs>
+  <use href="#rim"/><use href="#rim" y="384"/>
+  <use href="#side"/><use href="#side" x="512"/>
+  <g opacity=".88">
+    <use href="#spatter" transform="translate(39 23) rotate(12)"/>
+    <use href="#spatter" transform="translate(289 153) rotate(-171) scale(.91)"/>
+    <use href="#spatter" transform="translate(446 61) rotate(101)"/>
+    <use href="#spatter" transform="translate(101 183) rotate(-29) scale(1.21)"/>
+    <use href="#spatter" transform="translate(361 326) rotate(-117)"/>
+    <use href="#spatter" transform="translate(411 349) scale(-1.14 -.8)"/>
+    <use href="#spatter" transform="translate(108 347) rotate(-114) scale(.84)"/>
+    <use href="#dust" transform="translate(393 139) scale(.7 1.31)"/>
+    <use href="#dust" transform="translate(231 307) rotate(163)"/>
+    <use href="#dust" transform="translate(120 346) rotate(-65)"/>
+  </g>
+  <g fill="#e4e1c6" opacity=".18">
+    <use href="#spatter" transform="translate(69 92) rotate(-21) scale(.84)"/>
+    <use href="#spatter" transform="translate(241 318) rotate(-149) scale(1.35 1.06)"/>
+    <use href="#spatter" transform="translate(475 189) rotate(-173)"/>
+    <use href="#spatter" transform="translate(298 350) rotate(-80)"/>
+  </g>
+  <use href="#smear" transform="translate(255 68) rotate(-27) scale(.99 1.14)"/>
+  <use href="#smear" transform="translate(110 168) rotate(-8) scale(.72 .38)"/>
+  <use href="#smear" transform="translate(293 321) rotate(152) scale(1.22 .59)"/>
+  <use href="#smear" transform="translate(363 219) rotate(38) scale(.57 .8)"/>
+  <use href="#smear" transform="translate(66 52) rotate(96) scale(.84 .36)"/>
+  <use href="#nick" transform="translate(273 56) rotate(-23) scale(.78 .58)"/>
+  <use href="#nick" transform="translate(114 281) rotate(-66) scale(.67)"/>
+  <use href="#nick" transform="translate(286 310) rotate(152) scale(.47 .33)"/>
+  <use href="#nick" transform="translate(411 171) rotate(19) scale(.44 .5)"/>
+  <g fill="#dfdab3" opacity=".24">
+    <use href="#dust" transform="translate(233 96) rotate(-35) scale(.83)"/>
+    <use href="#dust" transform="translate(102 315) rotate(-98) scale(.73)"/>
+    <use href="#dust" transform="translate(211 199) rotate(17) scale(.9 .7)"/>
+    <use href="#dust" transform="translate(62 36) rotate(34) scale(.5 .7)"/>
+    <use href="#dust" transform="translate(322 311) rotate(-16)"/>
+    <use href="#dust" transform="translate(311 219) rotate(-74) scale(.81)"/>
+  </g>
+  <use href="#w" transform="translate(413 256) rotate(-27) scale(1.14)"/>
+  <use href="#w" transform="translate(155 68) rotate(146) scale(.88 .62)"/>
+  <use href="#spray" transform="translate(285 136) rotate(57) scale(.73)"/>
+  <use href="#spray" transform="translate(88 271) rotate(94) scale(.58)"/>
+  <use href="#spray" transform="translate(205 316) rotate(179)"/>
+  <use href="#chip" transform="translate(215 102) rotate(-6) scale(.57 .86)"/>
+  <use href="#chip" transform="translate(67 177) rotate(117) scale(.9 .63)"/>
+  <use href="#chip" transform="translate(447 313) rotate(-15) scale(.63)"/>
+  <use href="#chip" transform="translate(151 313) rotate(-51) scale(.72)"/>
+  <use href="#chip" transform="translate(389 61) rotate(-36)"/>
+  <use href="#scuff" transform="translate(159 80) rotate(10) scale(.82 .64)"/>
+  <use href="#scuff" transform="translate(382 73) rotate(-36) scale(.84 .92)"/>
+  <use href="#scuff" transform="translate(365 78) rotate(-35) scale(.67)"/>
+  <use href="#scuff" transform="translate(145 321) rotate(-72) scale(.76)"/>
+  <use href="#scuff" transform="translate(324 297) rotate(-8) scale(.45)"/>
+  <use href="#scuff" transform="translate(228 158) rotate(61) scale(.54)"/>
+  <path opacity=".86" d="M41 243l67-54-49 41zM116 183l92-73-11 10-32 24zM177 154l-93 65 34-25zM313 117l-15 64 5-25zM466 226l-47 31 6-6zM65 320l53 9 4 2z"/>
+  <path fill="#f0e7ca" opacity=".25" d="M50 237l62-49-15 13zM130 173l58-46-15 13zM164 165l-83 58 48-35zM455 237l-57 36 39-26zM88 326l25 3 5 2zM175 345l91 18-60-11zM308 147l11-48-4 21z"/>
+  <path opacity=".8" d="M305 204q41-68 120-83-77 16-120 83M339 162q18-18 52-27-34 10-52 27M23 176l11 65-1 1zM223 163l41 61-1 2zM219 178l7 12-6-7zM228 238l-36 4 8-2zM287 232l-54 5 19-3z"/>
+  <path fill="#f2ecd3" opacity=".29" d="M316 189q31-43 77-57-46 15-77 57M337 171l10-12 3-1zM225 166l27 43-22-32zM260 221l-2-7 6 10zM23 170l9 55-6-29zM267 234l-63 7 10-2z"/>
+</svg>

@@ -52,7 +52,7 @@ const hydra=await named('js',motion,false)
 const cssSource=await source('site/styles.css')+'\n'+await source('site/responsive.css')
 const css=await named('css',(await transform(cssSource,{loader:'css',minify:true,target:'es2022'})).code)
 const injected={
-  js,hydra,css,github,url:board.url,revision,registry,
+  js,hydra,css,github,url:board.url,revision,short:revision.slice(0,7),registry,
   stars:data?.stars??'–',count:cards.length,
   queue:queueHTML(cards,false),ballot:ballotHTML(tasks,false),
   snapshot:JSON.stringify(data).replaceAll('<','\\u003c')
@@ -64,7 +64,7 @@ const html=(await source('site/index.html')).replace(/\{\{(icon:)?([a-zA-Z]+)\}\
 })
 if (/\{\{|>undefined</.test(html)) throw new Error('Unresolved template field')
 await save('index.html',html)
-for(const name of ['mark.svg','grain.svg','hydra.avif','scope.svg','conduit.svg'])await save('assets/'+name,await readFile('site/assets/'+name))
+for(const name of ['mark.svg','grain.svg','wear.svg','hydra.avif','scope.svg','conduit.svg'])await save('assets/'+name,await readFile('site/assets/'+name))
 await copyFile('site/assets/hydra.webp',output+'assets/hydra.webp')
 const font='node_modules/@fontsource/anton/'
 await save('assets/anton.woff2',await readFile(font+'files/anton-latin-400-normal.woff2'))

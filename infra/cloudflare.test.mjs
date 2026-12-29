@@ -44,12 +44,17 @@ test('deploy rejects mixed queues, outdated builds and extra private assets', ()
   const registry = 'https://pitchin.example.workers.dev'
   const config = configure('deploy', env)
   const board = {registry}
-  const html = '<meta name="pitchin-revision" content="123">' + registry + ' assets/app-0123456789ab.js'
+  const html = '<meta name="pitchin-revision" content="123"><meta name="pitchin-registry" content="' +
+    registry + '"> assets/app-0123456789ab.js'
   const files = ['index.html', 'board.json', 'assets/app-0123456789ab.js', 'assets/anton.LICENSE.txt']
   checkBuild(config, board, board, html, files, '123')
   for (const manifest of [{}, {registry:'https://elsewhere.example.workers.dev'}]) {
     assert.throws(() => checkBuild(config, manifest, manifest, html, files, '123'))
   }
+  // A canonical link can still contain the right URL even when a local test
+  // override accidentally points the site's live reads at another queue.
+  const override = html.replace(registry, 'http://localhost:8787') + '<link rel="canonical" href="' + registry + '/">'
+  assert.throws(() => checkBuild(config, board, board, override, files, '123'))
   assert.throws(() => checkBuild(config, board, {}, html, files, '123'))
   assert.throws(() => checkBuild(config, board, board, html, files, '456'))
   for (const file of ['.env', 'db.sqlite', 'assets/app-222222222222.js']) {

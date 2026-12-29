@@ -201,6 +201,11 @@ test('board registry login, messages, claim and PR handoff work against the loca
   const endpoint='http://127.0.0.1:'+server.address().port
   configure(endpoint)
   assert.match((await run('projects')).stdout,/pitchin/)
+  const shipped = JSON.parse((await run('status','1','--json')).stdout)
+  assert.equal(shipped.stage,'shipped')
+  assert.equal(shipped.active,null)
+  await assert.rejects(run('join','1','--yes'),/not approved/)
+  assert.deepEqual(comments(),[])
   env.PITCHIN_TOKEN='pit_'+'a'.repeat(64)
   await assert.rejects(run('join','2','--yes'),/Pair PITCHIN_TOKEN/)
   env.PITCHIN_REGISTRY='http://127.0.0.1:1'

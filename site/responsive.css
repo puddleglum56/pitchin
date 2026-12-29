@@ -19,13 +19,13 @@
  .top-actions{gap:9px}
  .top-actions .button{min-height:40px;padding-inline:12px;gap:7px}
  .hero{margin-top:23px;grid-template-columns:54% 46%;min-height:386px}
- .hero h1{font-size:clamp(55px,7.9vw,76px)}
+ .hero h1{font-size:10.55vw}
  .hero-copy{padding:42px 0 45px 33px}
  .hero-actions{gap:20px}
  .button.big{min-height:48px;font-size:13px;gap:9px;padding:12px 14px}
  .big .icon:last-child{margin-left:2px}
  .project-mark{gap:11px;margin-bottom:18px}
- .project-mark a{padding-left:11px}
+ .project-mark a{padding-left:0}
  .project-mark,.eyebrow{font-size:11px}
  .hero-copy p{max-width:351px;font-size:16px;margin-block:14px 22px}
  .scope{height:43vw;left:46%;max-height:94%}
@@ -36,7 +36,7 @@
  .row-text strong{grid-column:2;grid-row:1}
  .row-text .meta{grid-column:2;grid-row:2;gap:7px}
  .row>.tile{grid-column:1;grid-row:1/4;align-self:start;width:40px;height:40px}
- .row>.status{grid-column:2;grid-row:3;font-size:10px}
+ .row>.status{grid-column:2;grid-row:3;font-size:10px;justify-self:start;padding:3px 7px;margin-top:3px}
  .row>.icon{grid-column:3;grid-row:1/4}
  .columns{grid-template-columns:1.32fr 1fr;gap:18px;margin-top:23px}
  .candidate{padding:14px;gap:12px}
@@ -49,16 +49,19 @@
  .topline{display:grid;grid-template-columns:1fr auto;gap:0 13px;padding-top:13px}
  nav{grid-area:2/1/3/-1;gap:28px;min-height:50px}
  .wordmark{font-size:28px;gap:7px}
- .wordmark img{width:29px;height:29px}
+ .wordmark img{width:35px;height:35px}
  .hero{grid-template-columns:54% 46%;min-height:353px}
  .hero-copy{padding:42px 0 42px 29px}
- .hero h1{font-size:clamp(53px,8.32vw,66px)}
+ .hero h1{font-size:10.6vw}
  .hero-copy p{font-size:15px;max-width:300px}
  .hero-actions{gap:14px}
  .button.big{padding:12px;font-size:12px;gap:7px}
  .hero-actions .text-link{gap:6px;font-size:12px}
  .big .icon{width:16px;height:16px}
  .project-mark .eyebrow .icon{display:none}
+ .project-mark .eyebrow {padding:3px 5px}
+ .plating::after{width:7px}
+ .hero-actions{flex-wrap:wrap}
  .feed{bottom:23px}
  .scope{height:44vw;left:44%}
  .columns{grid-template-columns:minmax(0,1fr);gap:23px}
@@ -66,15 +69,14 @@
  .row{display:flex;gap:14px;padding:17px;min-height:81px}
  .row-text{display:flex}
  .row>.tile{align-self:center}
- .row>.status{font-size:11px}
+ .row>.status{font-size:11px;padding:5px 8px;margin-top:0}
  .candidate{min-height:65px}
  .lease{display:flex;align-items:center;justify-content:space-between;gap:17px}
  .inline{flex-direction:column;gap:5px;margin:0;flex:none}
- .foot>span{display:none}
  .foot>div{gap:16px}
- .page-title{padding:27px 0}
+ .page-title{padding:23px 20px 23px 28px}
  .page-title p{font-size:15px}
- .guide-grid{gap:14px}
+ .guide-grid{gap:0}
  .guide-grid p{font-size:15px}
 }
 @media(max-width:655px){
@@ -84,19 +86,22 @@
  .illustration{order:-1;height:clamp(224px,63vw,297px);margin-bottom:12px}
  .scope{left:50%;height:100%;max-height:100%}
  .hero-copy{text-align:center;padding:0 23px;width:100%}
- .hero h1{font-size:clamp(39px,9.7vw,64px);line-height:1.16}
- .hero h1 span,.hero h1 em{display:inline}
+ .hero h1{font-size:min(22vw,108px);margin-inline:auto}
+ .hero h1 span:first-child{justify-content:center}
+ .hero h1 span:first-child::before{content:"";flex:1;height:.42em;transform:skew(-21deg);background:linear-gradient(#e6e7cc 0 13%,transparent 14% 86%,#e6e7cc 87%);opacity:.54}
+ .hero h1 span:first-child::after{margin-right:0}
+ .plating::after{display:none}
  .project-mark{justify-content:center;gap:9px;margin-bottom:10px}
- .project-mark a{padding-left:9px}
+ .project-mark a{padding-left:0}
  .hero-copy p{max-width:383px;margin:9px auto 16px;font-size:15px}
- .hero-actions{justify-content:center;gap:18px}
+ .hero-actions{justify-content:center;gap:14px}
  .button.big{gap:9px;padding:13px 15px}
  .hero-actions .text-link{min-height:45px}
  .gauge{display:grid;top:32%;right:7%}
  .feed{bottom:4%;right:6%;font-size:10px}
  .callsign{display:none}
  .playback{padding:2px 9px;min-height:40px;gap:7px}
- .rim{left:14px;right:14px;background-size:65px 6px,100% 1px;background-position:48px 50%,center}
+ .rim{left:14px;right:14px;background-size:12% 6px,17% 6px,90% 2px;background-position:55% 50%,15% center,center}
  .rim::before,.rim::after{width:8px;height:8px}
  .rim.top{top:13px}
  .rim.bottom{bottom:13px}
@@ -105,6 +110,7 @@
  .row .meta{gap:6px;font-size:11px}
  .hero-actions .text-link .icon{width:16px}
  .guide-grid{grid-template-columns:1fr}
+ .radio .section-head::before{display:none}
  .lease{display:block}
  .inline{margin-top:13px;flex-direction:row;gap:15px}
  .lease h3{font-size:16px}
@@ -133,7 +139,7 @@
  .row-text{display:contents}
  .row strong{font-size:15px}
  .row>.tile{align-self:start;width:38px;height:38px}
- .row>.status{font-size:10px}
+ .row>.status{font-size:10px;padding:3px 7px;margin-top:3px}
  .section-head{gap:8px}
  .columns h2,.radio h2,.clone h2{gap:9px}
  .gauge{right:5%;width:17px;padding:4px}
@@ -154,13 +160,13 @@
 }
 @media(max-width:380px){
  .wrap{width:calc(100% - 20px)}
- .topline{gap:0 8px}
+ .topline{gap:0 5px}
  .top-actions{gap:7px}
- .top-actions .button{padding-inline:8px}
+ .top-actions .button{padding-inline:6px}
  .wordmark{font-size:24px;gap:5px}
- .wordmark img{width:24px;height:24px}
+ .wordmark img{width:30px;height:30px}
  .hero-copy{padding-inline:16px}
- .hero h1{font-size:10.1vw}
+ .hero h1{font-size:22.6vw}
  .hero-copy p{font-size:14px;margin-inline:3px}
  .hero-actions{gap:13px}
  .button.big{gap:6px;padding:11px}

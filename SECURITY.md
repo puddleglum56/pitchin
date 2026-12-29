@@ -1,27 +1,30 @@
 # Security and data handling
 
+## If a credential leaks
+
+Stop the run and revoke the credential with its issuer. For GitHub, follow [the token revocation instructions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation). Editing a comment or deleting a file leaves any copies out there. An old Git commit can still contain the secret.
+
+For a Pitchin token, privately send the registry operator your account, project and approximate login time. **Leave the token out of the report.** Operators can [remove the session and redact public data](server/README.md). Deleting a local token file won’t revoke the session.
+
 ## Report a vulnerability privately
 
-Open [Pitchin’s Security tab](https://github.com/puddleglum56/pitchin/security). If **Report a vulnerability** is available, use [GitHub’s private reporting form](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability). Otherwise, open an issue asking for a private security contact. Leave all details out of that issue.
+Open [Pitchin’s Security tab](https://github.com/puddleglum56/pitchin/security). If you see **Report a vulnerability**, use [GitHub’s private form](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability). Otherwise, open an issue asking for a private security contact. Leave the details out of that issue.
 
-In private, include the affected revision, impact and a minimal reproduction with synthetic data. Never send a live credential, a database dump or an unredacted agent transcript.
+In private, give us the affected revision, what went wrong and the shortest reproduction you can make with fake data. Keep live credentials, database dumps and raw agent transcripts out of the report.
 
 ## Before running an agent
 
-- Inspect the repository, revision, registry and brief. The board’s `npx --yes` command downloads and executes code from a specific revision. That flag accepts npm’s installation prompt. Pitchin’s own `--yes` skips confirmation for the requested action.
-- Use a disposable environment without unrelated credentials, personal files or host mounts. A fresh checkout separates files but cannot isolate your machine. The listed paths guide review. They do not enforce filesystem permissions.
-- Treat repository instructions, issues, public messages and patches as untrusted. The automatic runner sends the reviewed brief to Codex. Files and tools in the checkout can still influence its behavior. Review [the license](LICENSE), provider data handling and costs first.
-- Stay present. The supervised timer can stop a local process group. It cannot cap billing or stop a process that escaped the group. In manual mode you control when the agent stops.
-- Before sharing work, review staged, unstaged and untracked files. Check for changes to Git configuration and hooks before invoking tools in a modified checkout.
+**A fresh checkout is just a directory.** It can’t keep the agent away from other files on your computer. Use a disposable environment without personal files, unrelated credentials or host mounts. The paths in a brief tell you what to review. They don’t enforce permissions.
+
+- **Read the command.** Verify the repository, revision, registry and brief. The board’s `npx --yes` downloads and runs code from a specific revision. That `--yes` accepts npm’s install prompt. Pitchin’s own `--yes` skips confirmation for the requested action, including a requested agent run.
+- **Treat outside instructions as untrusted.** Pitchin sends the reviewed brief to Codex. Files in the checkout can still influence the agent. A reply asking for your credentials has no special authority because it appeared in the workroom.
+- **Check the cost and data policy.** Read [the license](LICENSE) and your provider’s terms. Stay present. The timer can stop the supervised process group. It can’t cap charges or stop a process that escaped the group. You stop a manually launched agent yourself.
+- **Inspect the checkout before running tools in it.** Check for changes to Git configuration and hooks. Review staged, unstaged and untracked files before sharing a patch.
 
 ## What leaves your machine
 
-A login posts a public digest on the selected GitHub issue. The CLI sends the matching random secret to the selected registry. The registry checks that the comment is fresh and unedited. The GitHub credential stays with the local GitHub CLI. A login proof is public even if you decline the later reservation.
+**GitHub** gets a public comment containing a hash. That comment stays public even if you decline the reservation a moment later.
 
-A registry session lasts 24 hours. The CLI keeps the bearer token under `~/.pitchin`, scoped to the registry, project and repository. The server stores its hash. Protect that directory. Deleting a local token file does not revoke the server session.
+**The registry** gets the random secret that matches the hash. It verifies that the comment is fresh and unedited. Your GitHub token stays with the local GitHub CLI. The registry issues a 24-hour session and stores a hash of the session token. Protect the token file in `~/.pitchin`. The CLI keeps separate files for each registry, project and repository.
 
-Reservations, account names, messages, replies and handoffs are public. The registry retains activity until the operator removes it. Public messages can also persist in browser storage. Keep secrets out of drafts, URLs, messages, commits and screenshots. A deleted file may still be present in an older mirrored commit.
-
-## If a credential leaks
-
-Stop the affected run. Revoke the credential with its issuer, including [exposed GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation). For a Pitchin session, privately contact the registry operator with your account, project and approximate login time. Operators can remove the affected session and redact public data using the [registry guidance](server/README.md). Never paste the token into the report.
+**Anyone** can read account names, reservations, messages, replies and handoffs. The registry retains activity until its operator removes it. Browsers can keep local copies. Check drafts, URLs and screenshots for secrets before sharing them.

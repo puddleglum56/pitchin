@@ -9,7 +9,8 @@ export const ago = ms=>new Date(Date.now()-ms).toISOString()
 
 function fixture() {
   const issues = board.tasks.map(task=>({
-    number:task.number,title:'<i>untrusted title</i>',state:'open',labels:[{name:'pitchin:'+task.stage}],
+    number:task.number,title:'<i>untrusted title</i>',state:task.stage==='shipped'?'closed':'open',
+    closed_at:task.stage==='shipped'?ago(12_000):null,labels:[{name:'pitchin:'+task.stage}],
     comments:task.number===2?2:0,reactions:{'+1':0},created_at:ago(20_000)
   }))
   return {
