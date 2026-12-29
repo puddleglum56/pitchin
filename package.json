@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/puddleglum56/pitchin.git"
   },
-  "homepage": "https://puddleglum56.github.io/pitchin/",
+  "homepage": "https://pitchin.liam-e-mcfadden.workers.dev/",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -24,14 +24,16 @@
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs server/*.test.mjs infra/*.test.mjs git-host/*.test.mjs",
+    "registry": "node server/local.mjs",
+    "mirror": "node scripts/mirror-pages.mjs",
     "test:browser": "playwright test",
     "check": "npm test && npm run build && npm run test:browser",
     "pitchin": "node cli/pitchin.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@fontsource-variable/dm-sans": "6.0.1",
+    "@fontsource/anton": "6.0.1",
     "@playwright/test": "1.66.1",
     "esbuild": "0.28.2"
   },

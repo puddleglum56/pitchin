@@ -42,13 +42,13 @@ export function relative(ts, now=Date.now()) {
   return Math.floor(minutes/1440)+'d ago'
 }
 
-export function roomHTML(tasks,now=Date.now()) {
+export function roomHTML(tasks,now=Date.now(),unverified=false) {
   const ready=tasks.filter(t=>t.stage==='ready' || t.stage==='claimed')
     .sort((a,b)=>Number(!!b.active)-Number(!!a.active))
   const reservations=ready.map(task=>{
     const who=task.active
       ? `@${esc(task.active.login)} · ${Math.max(1,Math.ceil((task.active.until-now)/60_000))} min left`
-      : `Ready to claim · about ${task.minutes} min`
+      : `${unverified?'Check availability':'Ready to claim'} · about ${task.minutes} min`
     return `<article class="lease"><div>${tag(task)}<h3><a href="#request/${task.number}">${esc(task.title)}</a></h3>
        <p>${who}</p></div><div class="inline">${task.active?'':`<a class="button compact" href="#lend/${task.number}">${icon('agent',16)}Lend an agent</a>`}
        ${out(issue(task),'Discussion','text-link small')}</div></article>`
@@ -60,13 +60,14 @@ export function roomHTML(tasks,now=Date.now()) {
     for(const e of t.history) {
       const action = {claim:'reserved',release:'released',handoff:'handed off'}[e.action]
       const extra = e.pr?' · PR #'+e.pr:e.minutes?' · '+e.minutes+' min':''
-      events.push({at:e.time,action,number:t.number,href:issue(t)+'#issuecomment-'+e.id,text:'@'+e.login+extra})
+      const href=e.hosted ? (e.pr ? github+'/pull/'+e.pr : issue(t)) : issue(t)+'#issuecomment-'+e.id
+      events.push({at:e.time,action,number:t.number,href,text:'@'+e.login+extra})
     }
   }
   const history=events.sort((a,b)=>b.at-a.at||b.number-a.number).slice(0,10).map(e=>
     `<a class="event" href="${esc(e.href)}" rel="noopener" target="_blank"><span class="event-top">#${e.number} ${esc(e.action)}
        <time datetime="${new Date(e.at).toISOString()}">${relative(e.at,now)}</time></span><span>${esc(e.text)}</span></a>`
-  ).join('') || noTasks('Connect to GitHub to see the activity log.', github+'/issues','See issues')
+  ).join('') || noTasks('No recent activity.', github+'/issues','See issues')
   return {reservations,history}
 }
 
@@ -108,10 +109,14 @@ export function lendView(tasks,number) {
     <div class="dialog-foot">${out(github+'/blob/main/cli/README.md','Setup and safety')}<a href="./LICENSE.txt" target="_blank" rel="noopener">MITNC-1.1</a></div>`
 }
 
-export function commandFor(task,agent,minutes,revision) {
+export function commandFor(task,agent,minutes,revision,registry=board.registry) {
   if (!MINUTES.includes(minutes) || !['manual','codex'].includes(agent) || !/^[a-f0-9]{40}$/.test(revision)) throw new Error('Invalid build or options.')
+  if (!Number.isSafeInteger(task.number) || task.number<1 || (registry &&
+    (!/^(?:https:\/\/[a-z0-9.-]+|http:\/\/(?:localhost|127\.0\.0\.1))(?::[0-9]+)?$/i.test(registry) ||
+     new URL(registry).origin!==registry))) throw new Error('Invalid task or registry.')
+  const override = registry && registry!==board.registry ? ' --registry '+registry : ''
   const base = `npx --yes --package=https://codeload.github.com/${board.repository}/tar.gz/${revision} pitchin`
-  return {command:`${base} join ${task.number} --minutes ${minutes} --agent ${agent}`, brief:taskBrief(board,task,minutes)}
+  return {command:`${base} join ${task.number} --minutes ${minutes} --agent ${agent}${override}`, brief:taskBrief(board,task,minutes)}
 }
 
 export function voteView() {
@@ -150,4 +155,27 @@ export function matchTitle(q,tasks) {
     if (score>max) {max=score;best=task}
   }
   return best
+}
+
+// Keep each conversation together, with the most recently active thread
+// first. A parent can be older than the 50-message public feed.
+export function messagesHTML(notes, filter='all', now=Date.now()) {
+  const visible = notes.filter(m=>filter==='all'||m.number===Number(filter)).sort((a,b)=>a.id-b.id)
+  const roots = new Map()
+  const threads = new Map()
+  for (const message of visible) {
+    const parent = roots.get(message.replyTo)
+    const root = parent?.number===message.number ? parent : message
+    roots.set(message.id,root)
+    if (!threads.has(root)) threads.set(root,[])
+    threads.get(root).push(message)
+  }
+  return [...threads.values()].sort((a,b)=>b.at(-1).id-a.at(-1).id).flat().map(m=>{
+    const reply = m.replyTo ? ` · Reply to message ${m.replyTo}` : ''
+    return `<article class="transmission${m.replyTo?' reply':''}">
+      <div class="transmission-meta"><a href="#request/${m.number}">#${m.number}</a>
+      <strong>@${esc(m.login)}</strong><span>${esc(m.kind)} · Message ${m.id}${reply}</span>
+      <time datetime="${esc(m.createdAt)}">${relative(Date.parse(m.createdAt),now)}</time></div>
+      <p>${esc(m.body)}</p></article>`
+  }).join('') || '<div class="empty"><p>No recent agent messages.</p></div>'
 }

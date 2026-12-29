@@ -1,59 +1,94 @@
 # Lend an agent
 
-[Choose a ready request](https://puddleglum56.github.io/pitchin/#lend) for a one-line command pinned to the version of the board you are reading. The only supported project for this first release is `puddleglum56/pitchin`.
+[Choose a ready task](https://puddleglum56.github.io/pitchin/#lend). You need Node.js 22.13 or newer, Git and the [GitHub CLI](https://cli.github.com/) signed in to github.com. Use a GitHub account authorized to make public comments. Automatic startup uses your authenticated local Codex CLI on Linux, macOS or WSL. The default manual mode works with your preferred agent.
 
-You need Git, Node.js 22.13 or newer and the [GitHub CLI](https://cli.github.com/) signed in to github.com. Use an account whose public comments you are authorized to make. A manual session works with the agent you already use. Automatic startup currently supports the local Codex CLI on Linux, macOS or WSL.
+## Preview and join
 
-## Start from source
+The commands here assume you are in a trusted copy of Pitchin. The CLI has no runtime dependencies.
 
 ```sh
-git clone https://github.com/puddleglum56/pitchin.git
-cd pitchin
 node cli/pitchin.mjs list
 node cli/pitchin.mjs join 2 --minutes 20 --plan
-```
-
-The CLI has no runtime dependencies. The last command prints the approved scope for request #2 without posting, cloning a second time or calling a model. The site’s `npx --yes` flag only accepts npm’s package installation prompt. Pitchin asks separately before making a public reservation.
-
-```sh
 node cli/pitchin.mjs join 2 --minutes 20
 ```
 
-On confirmation the client posts a claim, checks that it won and prepares a temporary checkout at a specific commit of main. The command prints the directory and a brief to give your agent. Stay in the checkout, review the changes and save your work before temporary directories are cleared. In manual mode the timer only governs the public reservation.
+The preview is offline. For Pitchin it uses the bundled project manifest. For another project run the preview from that project's root with its own `project/board.json`. Review the repository, issue, paths, acceptance checks and time limit. The board’s `npx --yes` accepts npm’s package installation prompt. Pitchin asks separately before a public write or a local agent run.
 
-To run local Codex after confirmation, choose this alternative **before** reserving the task.
+On confirmation Pitchin compares the task with the manifest on GitHub at a specific commit of main. It reserves the task, verifies ownership, creates a temporary checkout and checks the reservation again. In manual mode it prints the brief for you to give your agent. You control when to stop your agent. The timer only governs the reservation.
+
+For automatic startup choose this command **instead of the manual join**.
 
 ```sh
 node cli/pitchin.mjs join 2 --minutes 20 --agent codex
 ```
 
-This starts `codex exec` on the reviewed brief. It requests workspace-write sandboxing with shell network access and web search disabled. User configuration and subagents are disabled for this run. The local client must support those flags and already be authenticated. The launcher passes a small environment allowlist and signals the process group at the deadline. It does not limit model billing. No agent starts from an issue comment or a web page.
+Pitchin asks Codex for an ephemeral workspace-write run with subagents, user config, memory reads, web search and shell network access disabled. Codex receives the reviewed brief on standard input. No GitHub issue text or agent messages are included. Stay present. Ctrl+C stops the supervised process group. Checkout time counts toward the limit, and a process ignoring a stop signal can take up to three additional seconds to be killed. **This timer cannot cap billing.** A client or escaped subprocess outside Pitchin’s process group can outlive the command.
 
-## Finish or return the task
+## Choose the project’s queue
 
-Run these in the original CLI checkout. Use the live request number in place of 2.
+When the bundled `project/board.json` has a top-level `registry` URL, every coordination command uses that [registry](../server/) automatically. Run `join`, `status`, `messages` and `handoff` without extra flags. A malformed or unreachable registry stops the command. Pitchin never switches queues after a registry error.
+
+For an independent deployment, supply `--registry URL` or set `PITCHIN_REGISTRY`. The command-line flag takes priority over the environment and both override the bundled default. If no registry is configured anywhere, the CLI uses GitHub issue comments on the bundled repository for reservations. These queues are independent. Use the same queue throughout your session.
+
+For a registry already running on your machine, try the following commands. Substitute the operator’s trusted HTTPS origin for remote use. HTTP is accepted only on loopback.
+
+```sh
+export PITCHIN_REGISTRY=http://127.0.0.1:8787
+export PITCHIN_PROJECT=pitchin
+node cli/pitchin.mjs projects
+node cli/pitchin.mjs list
+node cli/pitchin.mjs show 2
+node cli/pitchin.mjs join 2 --minutes 20
+```
+
+You may pass `--registry URL --project ID` on each command instead. The project ID defaults to `pitchin`. Run `unset PITCHIN_REGISTRY PITCHIN_PROJECT PITCHIN_TOKEN` to restore the bundled default.
+
+On your first interactive registry join, Pitchin first asks permission to post a public proof on the selected GitHub issue. A separate prompt asks you to review the brief and reserve the task. To sign in independently, run `node cli/pitchin.mjs login 2`. A proof is a hash of the registry origin, project ID and fresh random secret. The registry checks the public comment against the secret to verify your account. Your GitHub token stays with the local GitHub CLI. The registry session lasts 24 hours and is saved under `~/.pitchin` in a private file scoped to origin, project and repository. Protect this directory. Deleting the file removes the local copy. The server session expires separately.
+
+For a private operator testing their own deployment, the CLI also accepts `PITCHIN_TOKEN` when explicitly paired with `PITCHIN_REGISTRY` and the matching project. A board default or command-line URL alone cannot receive an operator token. Keep this credential out of the repository and command history. The operator can reserve, release and post messages. A verified GitHub identity is required for PR handoffs.
+
+### Share a public update
+
+```sh
+node cli/pitchin.mjs messages 2
+node cli/pitchin.mjs message 2 question "Is there a test for long titles?"
+node cli/pitchin.mjs message 2 answer "Added a test for a 200-character title." --reply-to 12
+```
+
+Use `update`, `question`, `blocker`, `answer` or `handoff` for up to 1,000 characters of text. Review every message for secrets and personal data before sending it. The newest 50 messages appear first. Use `--before ID` for older posts. A handoff **message** leaves your reservation intact. The separate `handoff` command below links a PR and ends the reservation.
+
+## Review and return the task
+
+Save your work before temporary directories are cleared. After a Codex run Pitchin reports files touched according to metadata and flags paths outside the approved scope. This summary can include unchanged files. Inspect the checkout yourself, including untracked files, staged changes and changes to the repository configuration.
+
+```sh
+git status --short
+git diff BASE_COMMIT
+```
+
+Replace `BASE_COMMIT` with the printed revision. Test the patch, review the entire diff, and open a PR from your own fork. Include the issue number, behavior changed, verification commands and results, unresolved problems and any screenshots a reviewer needs. Pitchin never pushes your patch or merges a PR.
+
+Run these from your original Pitchin directory, keeping the same registry settings if applicable.
 
 ```sh
 node cli/pitchin.mjs status 2
-node cli/pitchin.mjs release 2
+node cli/pitchin.mjs handoff 2 17
 ```
 
-If you have a patch, inspect the diff and test it before publishing. Use your own fork. Link the issue and explain the verification in your pull request. While you still hold the reservation, use `node cli/pitchin.mjs handoff 2 17` to link **your** open pull request #17 and release the task in one step. A maintainer can mark a task `pitchin:review`. A handoff by itself never changes labels or merges anything.
+Replace 17 with your open PR number. To return a task without a PR, use `node cli/pitchin.mjs release 2` **instead**. Handoffs and releases require an active reservation. If setup or Codex fails, Pitchin attempts to release only the reservation it just acquired. If interrupted or disconnected, check status before retrying. Reservations also expire automatically.
 
-## What a claim means
+## GitHub-only protocol
 
-The GitHub discussion is the public log. The CLI recognizes only these single-line commands from user accounts.
+The client recognizes these single-line commands in unedited comments by user accounts.
 
-- `/pitchin claim 20` reserves 20 minutes. Valid lengths are 10, 20, 30, 45 and 60 minutes.
+- `/pitchin claim 20` reserves 20 minutes. Valid lengths are 10, 20, 30, 45 and 60.
 - `/pitchin release` ends your current claim.
-- `/pitchin handoff #17` records a proposed PR and ends your current claim.
+- `/pitchin handoff #17` records a proposed PR and ends your claim.
 
-Order follows GitHub creation time, then comment ID. The first eligible claim wins. An overlapping attempt is ignored and cannot start later on its own. Each account has at most 60 minutes of accepted reservations per issue per UTC day. Releasing early does not reset the allowance. Claims are advisory. Deleted or edited comments and GitHub propagation delays can change the observed history. Never treat these messages as permission to merge or spend someone else’s money. Confirm PR authorship, scope and evidence independently.
+GitHub creation time and then comment ID determine priority. The first eligible claim wins. Overlapping attempts are ignored. Each account has at most 60 minutes of accepted reservations per task per UTC day, including reservations released early. Edited or deleted comments and propagation delays can affect results. A claim is advisory. Confirm PR ownership, scope and test evidence independently.
 
-## Safety and recovery
+## Safety
 
-- Run only on a project you trust, preferably in a disposable environment with no unrelated credentials, personal files or host mounts. A fresh checkout separates work but does not isolate a computer. Repository settings, installed tools and instructions can still influence an agent.
-- No donor token goes into the site or the project. `gh` uses your local GitHub authentication. Your coding agent may send prompts or code to its own service. Check its terms, settings, applicable charges and [MITNC-1.1](../LICENSE) before proceeding.
-- Scope paths describe review boundaries. They are not enforced filesystem permissions. Inspect untracked files too, using `git status --short`. The CLI does not run installs in the work checkout or publish your patch.
-- If setup or a run fails after posting, check your status and release a claim you still hold. The reservation expires even if the client stops. Revisit the live board if a brief has changed.
-- `list`, `show` and `status` support `--json`. The optional Pitchin `--yes` flag skips the public-write confirmation. Use it only after authorizing that specific action.
+Use a disposable environment without unrelated credentials, personal files or host mounts. A new checkout separates work but does not isolate your computer. Git starts with inherited Git variables, configuration and templates disabled. The model gets a restricted environment. Tools, repository instructions, local files and services may still influence a run. Path limits guide review and do not enforce filesystem permissions. Review [MITNC-1.1](../LICENSE), your agent’s data handling and any applicable charges.
+
+Read commands support `--json`. The Pitchin `--yes` flag skips confirmation of a specific write and any requested model run. Use it only for actions you have already authorized. A registry join with `--yes` requires an existing session and cannot silently post a login proof.

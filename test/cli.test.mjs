@@ -113,3 +113,41 @@ test('explicit agent gets a fixed brief and deadline, handoff goes to one PR',as
 test('model process does not inherit GitHub or unrelated environment tokens',()=>{
   assert.deepEqual(agentEnv({HOME:'/test',GH_TOKEN:'secret',GITHUB_TOKEN:'secret',AWS_ACCESS_KEY_ID:'secret',NODE_OPTIONS:'--inspect',OPENAI_API_KEY:'secret'}),{HOME:'/test'})
 })
+
+test('checkout failure rolls back only the original reservation',async()=>{
+  const {io,go,posts}=setup()
+  io.checkout=()=>{throw new Error('checkout failed')}
+  await assert.rejects(go('join','2','--yes'),/checkout failed/)
+  assert.deepEqual(posts,['/pitchin claim 30','/pitchin release'])
+})
+
+test('claim change during checkout blocks launch and leaves replacement untouched',async()=>{
+  const {io,go,posts}=setup()
+  io.checkout=()=>{
+    io.post('issues/2/comments','/pitchin release')
+    io.post('issues/2/comments','/pitchin claim 10')
+    return '/checkout'
+  }
+  await assert.rejects(go('join','2','--yes','--agent','codex'),/Could not verify/)
+  assert.deepEqual(posts,['/pitchin claim 30','/pitchin release','/pitchin claim 10'])
+})
+
+test('registry options require explicit scope and reject credential-like messages',()=>{
+  for(const input of [
+    ['login','2'],['message','2','answer','ok'],['projects','--project','owner/repo'],
+    ['list','--registry','https://example.org','--project','../x'],
+    ['join','2','--agent','manual','--agent','codex'],
+    ['message','2','update','ghp_'+'x'.repeat(32),'--registry','https://example.org']
+  ]) assert.throws(()=>parse(input))
+})
+
+test('CLI and environment overrides take precedence over the bundled board',()=>{
+  const board={registry:'https://pitchin.example.org'}
+  const env={PITCHIN_REGISTRY:'https://host.example.org'}
+  const url='https://independent.example.org'
+  assert.equal(parse(['join','2']).registry,undefined)
+  assert.equal(parse(['join','2'],{},board).registry,board.registry)
+  assert.equal(parse(['login','2'],env,board).registry,env.PITCHIN_REGISTRY)
+  assert.equal(parse(['messages','2','--registry',url],env,board).registry,url)
+  assert.throws(()=>parse(['join','2'],{PITCHIN_TOKEN:'unpaired'}))
+})

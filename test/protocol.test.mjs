@@ -77,16 +77,17 @@ test('a label alone never promotes a proposal, or a closed, locked or missing is
   assert.equal(stageFor(task,{...issue,labels:[{name:'pitchin:shipped'}],state:'closed'}),'shipped')
 })
 
-test('read model drops arbitrary comments and prose and computes the workroom',async()=>{
+test('GitHub-only mode drops arbitrary comments and prose and computes the workroom',async()=>{
+  const standalone={...board,registry:undefined}
   const issues=board.tasks.map(t=>({number:t.number,labels:[{name:'pitchin:'+t.stage}],state:'open',comments:1,body:'private-text',title:'<b>unsafe</b>'}))
-  const data=await snapshot(board,async route=>{
+  const data=await snapshot(standalone,async route=>{
     if(!route) return {full_name:board.repository,stargazers_count:4}
     if(route.startsWith('issues?'))return issues
     return [comment('private-text'),comment('/pitchin claim 10',3)]
   })
   assert.doesNotMatch(JSON.stringify(data),/private-text|unsafe/)
-  assert.equal(currentTasks(board,data,now).find(t=>t.number===2).stage,'claimed')
-  assert.equal(currentTasks(board,data,now+600_000).find(t=>t.number===2).stage,'ready')
+  assert.equal(currentTasks(standalone,data,now).find(t=>t.number===2).stage,'claimed')
+  assert.equal(currentTasks(standalone,data,now+600_000).find(t=>t.number===2).stage,'ready')
 })
 
 test('lists paginate without silently accepting partial results',async()=>{
@@ -101,4 +102,24 @@ test('prefilled report is a GitHub draft, cannot add URL parameters',()=>{
   assert.equal(url.pathname,'/puddleglum56/pitchin/issues/new')
   assert.deepEqual([...url.searchParams.keys()],['title','body'])
   assert.match(url.searchParams.get('body'),/a=b/)
+})
+
+test('hosted mode preserves GitHub votes and labels but ignores legacy reservations', async () => {
+  const hosted = {...board, registry:'https://example.test'}
+  const issues = board.tasks.map(t=>({
+    number:t.number, state:'open', comments:3,
+    labels:[{name:'pitchin:' + (t.number===3 ? 'review' : t.stage)}],
+    reactions:{'+1':t.number===4 ? 1 : 0}
+  }))
+  const data = await snapshot(hosted, async path => {
+    if (!path) return {full_name:board.repository}
+    if (path.startsWith('issues?')) return issues
+    assert.match(path, /^issues\/4\/reactions\?/)
+    return [{...comment(''), content:'+1'}]
+  })
+  data.tasks.find(t=>t.number===2).events = [event('/pitchin claim 10')]
+  const result = currentTasks(hosted, data, now)
+  assert.equal(result.find(t=>t.number===2).stage, 'ready')
+  assert.equal(result.find(t=>t.number===3).stage, 'review')
+  assert.equal(result.find(t=>t.number===4).votes, 1)
 })

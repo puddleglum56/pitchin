@@ -1,15 +1,22 @@
-import board from '../project/board.json' with {type:'json'}
+import manifest from '../project/board.json' with {type:'json'}
 import {currentTasks,requestURL,snapshot} from '../lib/github.mjs'
-import {ballotHTML,commandFor,esc,lendView,matchTitle,newView,order,queueHTML,relative,requestView,roomHTML,voteView} from './views.mjs'
+import {ballotHTML,commandFor,esc,lendView,matchTitle,messagesHTML,newView,order,queueHTML,relative,requestView,roomHTML,voteView} from './views.mjs'
+
+import {availabilityNotice,readRegistry,registrySnapshot,withRegistry} from './registry.mjs'
+import {monitor} from './monitor.mjs'
 
 const $ = s => document.querySelector(s)
 const $$ = s => Array.from(document.querySelectorAll(s))
 const dialog = $('#detail')
 const revision = $('meta[name=pitchin-revision]').content
-const cacheKey='pitchin-v1-'+revision
+const registry = $('meta[name=pitchin-registry]')?.content || manifest.registry
+const board = {...manifest,registry}
+const cacheKey='pitchin-v2-'+revision+'-'+(registry || 'github')
+const registryKey=cacheKey+'-room'
+const messageFilter=$('#message-filter')
 let data=JSON.parse($('#snapshot').textContent)
-let tasks, lastFocused, lastView, parentPage='roadmap', messageTimer, inFlight, lastFetch=0
-let offline=false
+let tasks, lastFocused, lastView, parentPage='roadmap', messageTimer, expiryTimer, inFlight, lastFetch=0
+let githubOffline=false, registryOffline=false, feed, feedTime=0, lastRegistryFetch=0
 const draft={}
 const mode={agent:'manual',minutes:undefined}
 const dialogViews=['new','lend','request','voting']
@@ -21,8 +28,19 @@ function notify(message) {
   messageTimer=setTimeout(()=>{el.textContent=''},3500)
 }
 
+function drawMessages() {
+  const html = !feed
+    ? '<div class="empty"><p>'+(registryOffline?'Messages unavailable. Refresh to retry.':'Checking for messages…')+'</p></div>'
+    : messagesHTML(feed.messages,messageFilter.value)
+  $('#transmissions').innerHTML=html
+}
+
 function draw(){
-  tasks = currentTasks(board,data)
+  const now=Date.now()
+  tasks = withRegistry(currentTasks(board,data,now),feed,now)
+  clearTimeout(expiryTimer)
+  const expiry=Math.min(...tasks.map(t=>t.active?.until??Infinity))
+  if (Number.isFinite(expiry)) expiryTimer=setTimeout(updateBoard,expiry-now+1)
   const filter = $('#filter').value
   const visible = order(tasks).filter(t=>filter==='all'||(filter==='working'
     ? ['building','claimed','review'].includes(t.stage) : t.stage===filter))
@@ -32,11 +50,20 @@ function draw(){
   $('#stars').textContent=data?.stars??'–'
   const any=tasks.some(t=>t.stage==='ready')
   $('#hero-action').href=any?'#lend':'#workroom'
-  $('#hero-action').childNodes[1].textContent=any?'Lend an agent ':'Open workroom '
+  $('#hero-action span').textContent=any?'Lend an agent':'Open workroom'
   const age=Date.now()-(data?.time??0)
-  $('#freshness').textContent=offline?'Offline · Retry':!data?.time?'Refresh from GitHub':
+  const notice=availabilityNotice(githubOffline,registryOffline,!!feed)
+  $('#service-notice').textContent=notice
+  $('#service-notice').hidden=!notice
+  const checked=registry && !registryOffline
+    ? feed ? 'Reservations and messages checked '+relative(feedTime)+'.' : 'Checking reservations and messages…'
+    : ''
+  $('#room-status').textContent=[checked,notice].filter(Boolean).join(' ') || 'Reservations from GitHub issue comments.'
+  $('#room-status').toggleAttribute('data-online',!notice)
+  if(registry) drawMessages()
+  $('#freshness').textContent=notice?'Offline · Retry':!data?.time?'Refresh from GitHub':
     age<60_000?'Updated just now':age<3_600_000?'Updated '+relative(data.time):'Snapshot · Refresh'
-  const room=roomHTML(tasks)
+  const room=roomHTML(tasks,Date.now(),registryOffline)
   $('#reservations').innerHTML=room.reservations
   $('#history').innerHTML=room.history
 }
@@ -49,29 +76,59 @@ async function api(path) {
   return response.json()
 }
 
+function save(key, value) {
+  try {localStorage.setItem(key,JSON.stringify(value))} catch { /* Storage is optional. */ }
+}
+
+function updateBoard() {
+  draw()
+  if (!dialog.open) return
+  // Keep drafts and run preferences intact when either service refreshes.
+  if (lastView==='request') renderRoute(false)
+  if (lastView==='lend') {
+    const job=$('#job')
+    if (!job) return renderRoute(false)
+    const ready=number=>tasks.some(t=>t.number===Number(number)&&t.stage==='ready')
+    if (!ready(job.value) && route()[1]) return renderRoute(false)
+    for (const option of job.options) option.disabled=!ready(option.value)
+    setCommand()
+  }
+}
+
 async function refresh(interactive=false) {
   if(inFlight) return
-  if(interactive && Date.now()-lastFetch<5000) return notify('Just checked GitHub. Try again in a few seconds.')
-  if(!interactive && Date.now()-Math.max(lastFetch,data?.time??0)<180_000 && !offline) return
+  const now=Date.now()
+  if(interactive && now-lastFetch<5000 && !githubOffline && !registryOffline)
+    return notify('Just checked the board. Try again in a few seconds.')
+  const checkGithub=interactive || githubOffline || now-(data?.time??0)>=180_000
+  const checkRegistry=registry && (interactive || now-lastRegistryFetch>=55_000)
+  if (!checkGithub && !checkRegistry) return
   inFlight=true
-  lastFetch=Date.now()
+  lastFetch=now
   const buttons=[$('#refresh'),$('#room-refresh')]
   for(const btn of buttons) btn.setAttribute('aria-busy','true')
-  try{
-    const next=await snapshot(board,api)
+  // A failed or slow GitHub read must not suppress the registry, or vice versa.
+  const reads=[]
+  if(checkGithub) reads.push(snapshot(board,api).then(next=>{
     data=next
-    offline=false
-    try {localStorage.setItem(cacheKey,JSON.stringify(next))} catch { /* Storage is optional. */ }
-    if(interactive) notify('Updated from GitHub.')
-  } catch {
-    offline=true
-    if(interactive) notify('GitHub is unavailable. Showing the last saved board.')
+    githubOffline=false
+    save(cacheKey,data)
+  },()=>{githubOffline=true}).then(updateBoard))
+  if(checkRegistry) {
+    lastRegistryFetch=now
+    reads.push(readRegistry(board).then(next=>{
+      feed=next
+      feedTime=Date.now()
+      registryOffline=false
+      save(registryKey,{time:feedTime,feed})
+    },()=>{registryOffline=true}).then(updateBoard))
+  }
+  try {
+    await Promise.all(reads)
+    if(interactive) notify(githubOffline || registryOffline ? 'Some updates are unavailable.' : 'Updated the board.')
   } finally {
     inFlight=false
     for(const btn of buttons) btn.removeAttribute('aria-busy')
-    draw()
-    // Never discard a draft or unexpectedly switch the selected task.
-    if(dialog.open && lastView==='request') renderRoute(false)
   }
 }
 
@@ -80,18 +137,20 @@ function setCommand() {
   if (!task || task.stage!=='ready') {
     $('#runner-hint').textContent='Availability changed. Check the workroom for another task.'
     $('#command').textContent=''
+    $('#brief').textContent=''
     $('[data-copy=command]').disabled=true
     return
   }
   mode.agent=$('#runner').value
   mode.minutes=Number($('#minutes').value)
-  const output=commandFor(task,mode.agent,mode.minutes,revision)
+  const output=commandFor(task,mode.agent,mode.minutes,revision,registry)
   $('#command').textContent=output.command
   $('#brief').textContent=output.brief
   $('[data-copy=command]').disabled=false
   $('#runner-hint').textContent=mode.agent==='codex'
     ?'After confirmation, starts your local Codex CLI and stops it at the deadline. Model usage can cost money. Review the local diff yourself.'
     :'Prepares a checkout and prints the brief for Claude Code, OpenCode or another agent. The reservation expires automatically. You control when your agent stops.'
+  if(registryOffline) $('#runner-hint').textContent='Registry unavailable. The CLI must verify a reservation before starting. '+$('#runner-hint').textContent
 }
 
 function showMatch() {
@@ -194,6 +253,7 @@ function renderRoute(changed=true) {
     else if (changed && !wasOpen) window.scrollTo(0,0)
   }
   lastView=page
+  if (page==='workroom' && Date.now()-lastFetch>60_000) refresh()
   document.title='Pitchin · '+title
 }
 
@@ -206,7 +266,8 @@ async function copy(button) {
   } catch {
     const el=document.createElement('textarea')
     el.value=text
-    dialog.append(el)
+    const target=dialog.open?dialog:button.parentElement
+    target.append(el)
     el.select()
     let ok=false
     try {ok=document.execCommand('copy')} catch {}
@@ -246,15 +307,29 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden && Date.now()-lastFetch>60_000) refresh()
 })
 
+if(registry) {
+  $('#radio').hidden=false
+  for(const task of board.tasks) messageFilter.add(new Option('#'+task.number+' · '+(task.short||task.title),task.number))
+  messageFilter.addEventListener('change',drawMessages)
+  try {
+    const saved=JSON.parse(localStorage.getItem(registryKey))
+    if(Number.isFinite(saved?.time) && saved.time>0 && saved.time<=Date.now()+60_000) {
+      feed=registrySnapshot(board,saved.feed)
+      feedTime=saved.time
+    }
+  } catch { /* Discard incomplete or invalid feeds. */ }
+}
+
 // Only cache a normalized public read model, scoped to the pinned deployment.
 try {
   const previous=JSON.parse(localStorage.getItem(cacheKey))
   if(previous?.version===1 && Array.isArray(previous.tasks) &&
-    previous.repository===board.repository && previous.time>(data?.time??0) && previous.time<=Date.now()+60_000) data=previous
+    previous.repository===board.repository && Number.isFinite(previous.time) && previous.time>(data?.time??0) && previous.time<=Date.now()+60_000) data=previous
 } catch { /* The generated board also works with storage disabled. */ }
 draw()
 renderRoute()
 refresh()
+monitor($('.illustration'),dialog)
 setInterval(()=>{
   if (document.hidden) return
   if(!dialog.open && !$('#queue').contains(document.activeElement) && !$('#workroom').contains(document.activeElement))draw()

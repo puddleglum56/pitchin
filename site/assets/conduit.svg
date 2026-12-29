@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 510" fill="none">
+ <defs>
+  <path id="c" d="M0 479h52q29 0 44-21l76-111q14-22 47-22h80m-270-99h78c53 0 43 39 82 39h143M113 0v37q0 17 17 32l51 51q12 13 24 13h99M839 107H712l-58 58h-57m242 242h-94l-65-65h-98"/>
+  <g id="t">
+   <use xlink:href="#c" stroke="#111710" stroke-width="8" transform="translate(0 -8)"/>
+   <use xlink:href="#c" stroke="#666859" stroke-width="1.5" transform="translate(0 -6)"/>
+   <use xlink:href="#c" stroke="#707262" stroke-width="1.6" transform="translate(0 3)"/>
+   <use xlink:href="#c" stroke="#030605" stroke-width="6"/>
+  </g>
+  <g id="can">
+   <rect width="82" height="36" rx="2" fill="#1f241f" stroke="#636858"/>
+   <path d="M0 2h82M0 11h82m0 20H0" stroke="#080a09" stroke-width="3"/>
+   <path d="M5 20h72" stroke="#080c09" stroke-width="16" stroke-dasharray="3 4"/>
+  </g>
+ </defs>
+ <path d="M321 0H178l80 75h348l78-75M91 508v-18l150-150h337l135 131v37M840 89h-82l-64 64v211l68 62h78" stroke="#808874" opacity=".47"/>
+ <path d="M318 0H192l76 68h328l78-68M101 508v-16l145-145h330l129 127v34M840 84h-85l-68 66v220l67 63h86" stroke="#030605" stroke-width="3"/>
+ <use xlink:href="#t"/>
+ <use xlink:href="#t" transform="translate(0 15)"/>
+ <use xlink:href="#t" transform="translate(0 30)"/>
+ <use xlink:href="#can" transform="translate(160 260) rotate(-90 17 17)"/>
+ <use xlink:href="#can" transform="translate(614 374) rotate(-90 17 17)"/>
+ <path d="M148 0v27l90 89h96M832 76h-92l-71 71h-74M40 508h34l133-128h95m537-136H574" stroke="#85b99b" stroke-width="1.5" stroke-dasharray="52 7 2 7 3 7 40 45"/>
+ <g stroke="#080907" stroke-width="20">
+  <path d="M134 424l48-47M190 0l50 48M740 471h99" stroke-dasharray="3 4"/>
+ </g>
+ <path d="M46 181h128m514 135h132" stroke="#5b6356" stroke-dasharray="1 7"/>
+ <path d="M132 163v33m-14-17h-12M735 289v50m-13-25h-11" stroke="#596957"/>
+</svg>

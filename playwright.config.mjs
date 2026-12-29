@@ -9,8 +9,10 @@ export default defineConfig({
   use:{
     baseURL:'http://127.0.0.1:'+port+'/pitchin/',
     actionTimeout:5000,
+    reducedMotion:'reduce',
+    serviceWorkers:'block',
     trace:'retain-on-failure',
-    launchOptions:{executablePath:process.env.CHROMIUM_PATH}
+    launchOptions:{executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']}
   },
   webServer:{
     command:'node scripts/serve.mjs',

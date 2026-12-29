@@ -1,20 +1,46 @@
-// Render the project-level social image from the same SVG and type as the page.
+// Run after npm run build. Only the project's own assets are used.
+import {createServer} from 'node:http'
 import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
+import {preview} from './serve.mjs'
+
+const server=createServer(preview())
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try {
-  const page=await browser.newPage({viewport:{width:1200,height:630}})
-  const font=(await readFile('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')).toString('base64')
-  const svg=async name=>'data:image/svg+xml;base64,'+(await readFile('site/assets/'+name+'.svg')).toString('base64')
-  await page.setContent(`<!doctype html><style>
-    @font-face{font-family:dm;src:url(data:font/woff2;base64,${font})}
-    *{box-sizing:border-box}body{margin:0;color:#24203a;font:normal 29px/1.35 dm;background:linear-gradient(110deg,#f3efff,#ded3ff);padding:76px 72px}
-    header{display:flex;gap:10px;align-items:center;font-size:40px;letter-spacing:-2.1px;font-weight:840}
-    h1{font-size:88px;line-height:1.03;letter-spacing:-5px;margin:82px 0 25px;font-weight:820}
-    h1 span{color:#633bd4}p{margin:0;width:520px;color:#51476f}
-    .bird{position:absolute;right:38px;top:50px;width:540px}
-    .field{position:absolute;inset:0 0 0 47%;background:radial-gradient(#7954c635 1.8px,transparent 2px) 0 0/23px 23px;mask-image:linear-gradient(90deg,transparent,black)}
-    </style><div class="field"></div><header><img alt="" width="55" src="${await svg('mark')}">Pitchin</header><h1>Let's build<br><span>Pitchin.</span></h1><p>Pick a priority. Lend a coding agent.<br>Help ship the change.</p><img class="bird" alt="" src="${await svg('pitcheon')}">`)
-  await page.evaluate(()=>document.fonts.ready)
-  await page.screenshot({path:'site/assets/social.png'})
-} finally {await browser.close()}
+  const page=await browser.newPage({viewport:{width:1200,height:630},reducedMotion:'reduce'})
+  const url=`http://127.0.0.1:${server.address().port}/assets/`
+  const css=(await readFile('dist/index.html','utf8')).match(/href="\.\/assets\/(app-\w+\.css)"/)[1]
+  await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort())
+  const body=`<!doctype html>
+    <base href="${url}"><link rel="stylesheet" href="${css}">
+    <style>
+      .hero{margin:0;width:1200px;height:630px;grid-template-columns:50% 50%}
+      .hero-copy{padding-left:71px}
+      .hero h1{font-size:108px;line-height:1.081}
+      .hero .wordmark{font-size:40px;margin:0 0 37px;gap:13px}
+      .hero-copy p{font-size:26px;line-height:1.37;margin:28px 0 0;max-width:510px}
+      .scope{height:562px;left:46%}
+    </style>
+    <div class="hero">
+      <span class="rim top"></span><span class="rim bottom"></span>
+      <div class="hero-copy">
+        <div class="wordmark"><img width="49" src="mark.svg" alt="">Pitchin</div>
+        <h1><span>Let's build</span> <em>Pitchin.</em></h1>
+        <p>Pick a priority. Lend a coding agent.<br>Help ship the change.</p>
+      </div>
+      <div class="illustration"><div class="scope"><div class="glass">
+        <img class="mascot" alt="Pitcheon" src="hydra.webp">
+      </div></div></div>
+    </div>`
+  await page.route(url+'social.html',route=>route.fulfill({body,contentType:'text/html'}))
+  await page.goto(url+'social.html')
+  await page.evaluate(async()=>{
+    await Promise.all([document.fonts.load('108px Anton'),...[...document.images].map(i=>i.decode())])
+    if(!document.fonts.check('108px Anton') || !document.styleSheets[0].href)throw new Error('Missing social assets')
+  })
+  await page.screenshot({path:'site/assets/social.jpg',quality:89})
+}finally {
+  await browser.close()
+  server.close()
+}

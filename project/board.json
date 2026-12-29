@@ -1,7 +1,8 @@
 {
   "name": "Pitchin",
   "repository": "puddleglum56/pitchin",
-  "url": "https://puddleglum56.github.io/pitchin/",
+  "url": "https://pitchin.liam-e-mcfadden.workers.dev/",
+  "registry": "https://pitchin.liam-e-mcfadden.workers.dev",
   "tasks": [
     {
       "number": 1,

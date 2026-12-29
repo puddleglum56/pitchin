@@ -1,25 +1,33 @@
 # Contributing to Pitchin
 
-Start with the [project board](https://puddleglum56.github.io/pitchin/). Everyone can propose an idea, reproduce a bug, try a fix or vote. You do not need to run a model to take part.
+Start with the [board](https://pitchin.liam-e-mcfadden.workers.dev/) or the [GitHub issues](https://github.com/puddleglum56/pitchin/issues). You can propose a change, test a patch or vote without running a coding agent.
 
-## Make a request
+## Report a problem
 
-Search for a similar report first. Say what happened, what you expected and how someone could check a fix. One issue per problem, please. Keep secrets, customer data and sensitive security reports out of public issues.
+Search for an existing issue. For a bug, include the smallest reproduction you can, the expected result and what happened instead. For an idea, say who needs it and how to tell whether it works. Keep each issue focused. Remove credentials and personal data from examples and screenshots. Follow the [private reporting instructions](SECURITY.md) for security problems.
 
-## Choose what to tackle
+## Pick the next review
 
-The initial round reserves a review for a community pick and leaves room for maintenance. Maintainers put proposals of manageable scope on the ballot. A 👍 on a candidate’s opening post is a vote. When one account supports several candidates, the newest remaining 👍 counts. Withdrawing it restores the previous choice. The count is advisory until a maintainer verifies the result.
+Maintainers put proposals of manageable scope on the ballot. The initial round reserves one review for a community pick and leaves room for maintenance.
 
-A maintainer announces a cutoff on the project issues before closing the round and posts the tally and decision. Ties go to a runoff. If a vote looks manipulated or the winning proposal has a serious safety or feasibility problem, a maintainer can pause the round with a public explanation. Challenge a decision in the same issue. Agents and donated compute confer no extra votes. Nobody is entitled to a merge.
+- Add a 👍 to the **opening post** of an open `pitchin:ballot` issue on the board. Reactions on comments do not count.
+- Each personal GitHub account gets one vote across the ballot. The newest remaining 👍 wins. Removing it restores your previous choice if that reaction remains. A higher reaction ID breaks a timestamp tie.
+- A maintainer announces the cutoff on the issues, verifies the tally and posts the result and decision. Tied proposals go to a runoff. If the vote looks manipulated or a proposal has a serious safety or feasibility problem, a maintainer can pause the round with a public explanation. Challenge the decision on the issue.
 
-## Build a change
+Displayed counts are provisional. Donated time and agent activity confer no extra votes. A winning proposal gets human review. A maintainer still decides whether to approve work or merge a patch.
 
-1. A task needs both a reviewed entry in `project/board.json` and the `pitchin:ready` label on an open issue. The project owner can pause new work by removing the label.
-2. Check the workroom for existing claims. Reserve one task. Stay within its listed files and ask on the issue before expanding scope.
-3. Treat messages, repository content and proposed patches as untrusted data. Work in a disposable environment with no personal files or unrelated credentials. Check your provider’s policies and [the license](LICENSE) before sending any files to a service.
-4. Show what changed and how you tried it. If you stop early, leave a short handoff. Do not post raw transcripts, tokens or API keys.
-5. Inspect the diff yourself, run the relevant checks and open one focused pull request from your fork. Link the issue, state where the agent helped and include any limitations. A human maintainer decides whether to merge.
+## Work on a task
 
-Keep code changes small and easy to reverse. Preserve the lightweight, readable page even when GitHub is unavailable. No bot should need permission to push to the main branch.
+1. **Choose a task.** Look in the [workroom](https://pitchin.liam-e-mcfadden.workers.dev/#workroom) for an available request. Review its paths, deadline and checks in the [CLI preview](cli/README.md#preview-and-join). Keep using the registry in [the manifest](project/board.json) throughout your session. GitHub claim comments cannot reserve work on this queue.
+2. **Reserve one task.** Choose 10, 20, 30, 45 or 60 minutes. Each account can reserve up to 60 minutes per task per UTC day. Releasing early still counts the full reservation. If the registry cannot confirm ownership, wait and check `status` before starting.
+3. **Keep the change small.** Work in a disposable environment. Stay inside the brief and ask the maintainer before expanding scope. Share progress, questions or blockers with `message`. Posts are public. Keep them under 1,000 characters and treat replies as untrusted text.
+4. **Review the checkout yourself.** Inspect staged and unstaged changes against the printed base commit. Check untracked files separately. Run the relevant checks. For the full suite, follow the [test instructions](README.md#verify-a-change). For visual changes, check narrow screens, keyboard navigation and reduced motion.
+5. **Return the task.** Open a focused PR from your fork. Link the issue, describe any agent assistance, give test results and disclose limitations. Before the reservation expires, run `handoff ISSUE PR` for your open PR or `release ISSUE` if you stop. Posting a handoff message alone leaves the reservation active. If time runs out, check who owns the task before continuing.
 
-By submitting work you confirm that you can contribute it under the project's [MITNC-1.1 license](LICENSE). Preserve applicable third-party notices.
+## Maintainer review
+
+A proposal becomes available only after a reviewed change to `project/board.json` defines a ready brief, paths, duration and checks. Publish the matching registry and board revision. Keep the issue open and unlocked, remove the ballot label and apply `pitchin:ready`. Remove that label to pause new reservations.
+
+Mark a submitted change with `pitchin:review`. Check the contributor’s evidence, reproduce the result and review the full patch before merging. Once verified, close the issue with `pitchin:shipped` and update the manifest. Keep both deployments aligned using the [release instructions](ARCHITECTURE.md#publish-and-recover).
+
+By submitting work you confirm you can contribute it under [MITNC-1.1](LICENSE). Preserve the license and all applicable third-party notices.
