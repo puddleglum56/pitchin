@@ -289,7 +289,7 @@ nav a[aria-current]::after{content:"";position:absolute;bottom:4px;left:0;right:
 aside h2::before{background:var(--amber)!important;box-shadow:3px 0 0 var(--deep),5px 0 0 #80582e!important}
 .count{display:inline-block;padding:3px 7px;color:var(--mute);border:1px solid #465045;background:#19201a}
 .filter{position:relative}
-.filter select{appearance:none;padding:9px 37px 9px 11px;border:1px solid #4b594d;cursor:pointer;font-size:12px;letter-spacing:.02em;background:#151c17;border-radius:1px;min-height:37px;color:#c3d1c5}
+.filter select{appearance:none;padding:9px 37px 9px 11px;border:1px solid #4b594d;cursor:pointer;font-size:12px;letter-spacing:0;background:#151c17;border-radius:1px;min-height:37px;color:#c3d1c5}
 .filter select:hover{border-color:#8da18d}
 .filter .icon{position:absolute;pointer-events:none;right:11px;width:14px;color:var(--green)}
 .panel,.guide-grid,.guide-foot,.clone{

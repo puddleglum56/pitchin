@@ -159,6 +159,8 @@
  .fields,.segmented{gap:8px}
 }
 @media(max-width:380px){
+ /* Monospace is too wide for the longest issue title in this filter on a 320px screen. */
+ #message-filter{font-family:Arial,sans-serif}
  .wrap{width:calc(100% - 20px)}
  .topline{gap:0 5px}
  .top-actions{gap:7px}
