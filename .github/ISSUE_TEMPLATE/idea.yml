@@ -1,0 +1,17 @@
+name: Suggest a feature
+description: Propose a change and how to try it.
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How could we tell it works?
+    validations:
+      required: true

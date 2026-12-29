@@ -1,0 +1,78 @@
+{
+  "name": "Pitchin",
+  "repository": "puddleglum56/pitchin",
+  "url": "https://puddleglum56.github.io/pitchin/",
+  "tasks": [
+    {
+      "number": 1,
+      "title": "Launch Pitchin as its own first project",
+      "stage": "building",
+      "category": "Platform",
+      "summary": "Start with a real public project. People should be able to propose a request, support a change and offer a coding agent from one page.",
+      "checks": [
+        "Open the board on a phone and on a desktop.",
+        "Follow a request to its GitHub issue and verify the lending command.",
+        "Make the build fail if the initial site exceeds its transfer budget."
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Give every request a shareable preview image",
+      "stage": "ready",
+      "category": "Design",
+      "minutes": 30,
+      "paths": [
+        "scripts/",
+        "site/",
+        "test/"
+      ],
+      "summary": "When someone shares a request, the link preview should show the request title, project name and Pitcheon. The image should be legible in a small chat preview.",
+      "checks": [
+        "Generate an image and social metadata for each curated request at build time.",
+        "Handle long titles and punctuation without clipping or injecting markup.",
+        "Load no additional image or script on the main board."
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Add keyboard shortcuts for browsing requests",
+      "stage": "ready",
+      "category": "Accessibility",
+      "minutes": 20,
+      "paths": [
+        "site/",
+        "test/"
+      ],
+      "summary": "Let people move through the filtered request list without reaching for a mouse. Keep the standard tab order and avoid intercepting typing in forms.",
+      "checks": [
+        "Allow opt-in J and K navigation and Enter to open a focused request.",
+        "Keep shortcuts off by default and provide a visible way to turn them on or off.",
+        "Cover typing, filtering and open dialogs in a browser test."
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Bring a second repository to Pitchin",
+      "stage": "ballot",
+      "category": "Platform",
+      "summary": "Let maintainers opt in a second GitHub repository with its own tasks, reviewers and contribution rules. Each project should control what goes to its agents.",
+      "checks": [
+        "A maintainer explicitly opts in a public repository.",
+        "Requests, votes and claim history stay inside their project.",
+        "The donor can see the repository and permissions before they join."
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Let people test a change before it ships",
+      "stage": "ballot",
+      "category": "Feedback",
+      "summary": "Give testers a way to compare the old and new behavior, try a maintainer-approved preview and tell reviewers what still needs work.",
+      "checks": [
+        "Compare the current and proposed behavior from one request.",
+        "Link to a separately hosted preview approved by a maintainer.",
+        "Send feedback to the review thread without copying agent logs."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+name: Report a bug
+description: Tell us where Pitchin got in your way.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce it. Keep personal data and secrets out.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser or CLI version
