@@ -48,7 +48,7 @@ export function roomHTML(tasks,now=Date.now(),unverified=false) {
   const reservations=ready.map(task=>{
     const who=task.active
       ? `@${esc(task.active.login)} · ${Math.max(1,Math.ceil((task.active.until-now)/60_000))} min left`
-      : `${unverified?'Availability unconfirmed':'Available'} · ${task.minutes} min suggested`
+      : `${unverified?'Availability unconfirmed':'No reservation shown'} · ${task.minutes} min suggested`
     return `<article class="lease"><div>${tag(task)}<h3><a href="#request/${task.number}">${esc(task.title)}</a></h3>
        <p>${who}</p></div><div class="inline">${task.active?'':`<a class="button compact" href="#lend/${task.number}">${icon('agent',16)}Choose this task</a>`}
        ${out(issue(task),'GitHub issue','text-link small')}</div></article>`
@@ -105,8 +105,8 @@ export function lendView(tasks,number,registry=board.registry) {
     <p>${registry ? 'To sign in, you may need to post a public comment proving which GitHub account is yours. The CLI asks again before it reserves the issue in your name. Anyone can see the reservation.' : 'The CLI asks before posting your reservation as a public GitHub comment.'}</p>
     <label>Issue<select id="job">${options.map(o=>`<option value="${o.number}" ${o===t?'selected':''}>#${o.number} · ${esc(o.short || o.title)}</option>`).join('')}</select></label>
     <div class="fields">
-      <label>Who starts the agent?<select id="runner"><option value="manual">I do</option><option value="codex">Pitchin starts Codex</option></select></label>
-      <label>Reserve for<select id="minutes">${MINUTES.map(m=>`<option value="${m}" ${m===t.minutes?'selected':''}>${m} minutes</option>`).join('')}</select></label>
+      <label>Run mode<select id="runner"><option value="manual">Manual</option><option value="codex">Codex</option></select></label>
+      <label>Reserve for<select id="minutes">${MINUTES.map(m=>`<option value="${m}" ${m===t.minutes?'selected':''}>${m} min</option>`).join('')}</select></label>
     </div>
     <div class="command"><code id="command"></code><button type="button" data-copy="command" class="button compact">${icon('copy',16)} Copy</button></div>
     <p class="hint" id="runner-hint"></p>
