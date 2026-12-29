@@ -54,12 +54,20 @@ export function renderer(canvas) {
       gl.uniform2f(scale,canvas.width,canvas.height)
     }}
   }
-  const bird=program(shader.vertex,shader.surface)
+  function portrait(vertex,fragment){
+    const pass=program(vertex,fragment)
+    const coordinates=pass.loc('pose[0]'),rotations=pass.loc('turn[0]')
+    return (time,x,y)=>{
+      pass.bind(time,x,y)
+      gl.uniform4fv(coordinates,place)
+      gl.uniform4fv(rotations,turn)
+    }
+  }
+  const place=new Float32Array(20),turn=new Float32Array(20)
+  const hull=portrait(shader.hull,shader.depth)
+  const bird=portrait(shader.vertex,shader.surface)
   const mist=program(shader.particles,shader.speck)
   const monitor=program(shader.screen,shader.display)
-  const pass=bird.loc('points')
-  const coordinates=bird.loc('pose[0]'),rotations=bird.loc('turn[0]')
-  const place=new Float32Array(20),turn=new Float32Array(20)
 
   function geometry(data,attributes,index) {
     const vao=gl.createVertexArray()
@@ -100,7 +108,8 @@ export function renderer(canvas) {
   let size=0
   return (time,x=0,y=0,extent=640)=>{
     gl.bindFramebuffer(gl.FRAMEBUFFER,target)
-    if(size!==extent) {
+    const resized=size!==extent
+    if(resized) {
       size=extent
       canvas.width=canvas.height=size
       gl.viewport(0,0,size,size)
@@ -112,21 +121,29 @@ export function renderer(canvas) {
     gl.enable(gl.DEPTH_TEST)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     pose(time,place,turn)
-    bird.bind(time,x,y)
-    gl.uniform4fv(coordinates,place)
-    gl.uniform4fv(rotations,turn)
     // Keep the nearest silhouette in the depth buffer only. The entire
     // visible portrait, including the eyes and beaks, is rendered as points.
-    gl.uniform1i(pass,0)
+    hull(time,x,y)
     gl.colorMask(false,false,false,false)
     gl.bindVertexArray(body)
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
     gl.colorMask(true,true,true,true)
     gl.enable(gl.BLEND)
     gl.depthMask(false)
-    gl.uniform1i(pass,1)
+    bird(time,x,y)
     gl.bindVertexArray(pixels)
     gl.drawArrays(gl.POINTS,0,grains.length/12)
+    // Check the actual portrait before adding mist or exposing the canvas.
+    // A silent driver failure can return NO_ERROR with a black image.
+    // Only read back on initial allocation and resize, never every frame.
+    if(resized){
+      const w=Math.min(size,80), start=(size-w)>>1
+      const sample=new Uint8Array(w*w*4)
+      gl.readPixels(start,start,w,w,gl.RGBA,gl.UNSIGNED_BYTE,sample)
+      let lit=0
+      for(let i=1;i<sample.length;i+=4)if(sample[i]>48)lit++
+      if(lit<8 || gl.getError()!==gl.NO_ERROR) throw new Error('Empty portrait')
+    }
     mist.bind(time,x,y)
     gl.bindVertexArray(sparks)
     gl.drawArrays(gl.POINTS,0,n)

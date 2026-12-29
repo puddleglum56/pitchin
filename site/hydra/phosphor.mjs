@@ -14,14 +14,13 @@ mat2 rot(float a) {
 }
 `
 
-export const vertex=header+`
+const shape=header+`
 layout(location=0) in vec4 local;
 layout(location=1) in vec2 lattice;
 layout(location=2) in vec3 pigment;
 layout(location=3) in vec3 normal;
 uniform vec4 pose[5];
 uniform vec4 turn[5];
-uniform bool points;
 out vec3 energy;
 void main(){
   int i=int(pigment.y);
@@ -78,7 +77,16 @@ void main(){
   p.yz=rot(tilt.y*.14)*p.yz;
   float perspective=1./(1.-p.z*.102);
   gl_Position=vec4(p.xy*perspective,-p.z*.81,1.);
-  if(!points)return;
+`
+// gl_PointCoord is undefined for triangles. Keep the depth path completely
+// separate even when color writes are disabled. Some drivers otherwise carry
+// invalid point coordinates from the triangle pass into the point draw.
+export const hull=shape+'}'
+export const depth=header+`
+out vec4 frag;
+void main(){frag=vec4(0.);}
+`
+export const vertex=shape+`
   int k=int(pigment.x+.5);
   float grain=hash(local.xy*131.+local.zz);
   float flutter=sin((grain-.5)*5.+time*.91+p.x*8.);
