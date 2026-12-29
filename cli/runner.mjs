@@ -7,7 +7,7 @@ export function agentEnv(env) {
   const result = Object.fromEntries(keys.filter(k=>env[k]!==undefined).map(k=>[k,env[k]]))
   if (env.PATH) {
     const dirs = env.PATH.split(delimiter).filter(isAbsolute)
-    if (!dirs.length) throw new Error('Use absolute directories on PATH.')
+    if (!dirs.length) throw new Error('PATH must contain at least one absolute directory.')
     result.PATH = dirs.join(delimiter)
   }
   return result
@@ -20,8 +20,8 @@ export const gitDefaults = {
 // A process deadline is distinct from a billing cap or a security boundary.
 // Keep the entire group under supervision even if its leader exits first.
 export function runCodex(spawn,cwd,brief,limit) {
-  if (process.platform === 'win32') throw new Error('Use manual mode on Windows or run in WSL.')
-  if (!Number.isFinite(limit) || limit <= 0 || limit > 3_600_000) throw new Error('Invalid run deadline.')
+  if (process.platform === 'win32') throw new Error('On Windows, choose manual mode or run Codex through WSL.')
+  if (!Number.isFinite(limit) || limit <= 0 || limit > 3_600_000) throw new Error('There’s no valid time left for a Codex run.')
   return new Promise((resolve,reject)=>{
     const child = spawn('codex',[
       'exec','--ephemeral','--ignore-user-config','--no-subagents','--no-read-memories',
@@ -36,7 +36,7 @@ export function runCodex(spawn,cwd,brief,limit) {
       try { process.kill(-child.pid,name) }
       catch (error) {
         if (error.code !== 'ESRCH') {
-          cause ??= new Error('Could not stop the Codex process group. Check for remaining processes.')
+          cause ??= new Error('Pitchin couldn’t stop the whole Codex group. Check which processes are still running.')
           if (child.exitCode === null && !child.signalCode) child.kill(name)
         }
       }
@@ -47,9 +47,9 @@ export function runCodex(spawn,cwd,brief,limit) {
       signal('SIGTERM')
       killTimer = setTimeout(()=>signal('SIGKILL'),3000)
     }
-    const interrupt = ()=>stop('Stopped by user.')
+    const interrupt = ()=>stop('The run was interrupted.')
     for (const name of handlers) process.on(name,interrupt)
-    const timeout = setTimeout(()=>stop('Reservation deadline reached. Check your local diff.'),limit)
+    const timeout = setTimeout(()=>stop('Reservation time is up. Inspect any local changes.'),limit)
     child.once('error',error=>{cause ??= error})
     child.once('close',(code,name)=>{
       clearTimeout(timeout)
@@ -57,10 +57,10 @@ export function runCodex(spawn,cwd,brief,limit) {
       signal('SIGKILL')
       for (const name of handlers) process.off(name,interrupt)
       if (cause) reject(cause)
-      else if (code !== 0) reject(new Error('Codex exited with '+(name || 'code '+code)+'. Check your local diff.'))
+      else if (code !== 0) reject(new Error('Codex stopped with '+(name || 'code '+code)+'. Check the checkout for partial work.'))
       else resolve()
     })
-    child.stdin.on('error',()=>stop('Failed to deliver the task brief.'))
+    child.stdin.on('error',()=>stop('Couldn’t pass the brief to Codex.'))
     child.stdin.end(brief)
   })
 }

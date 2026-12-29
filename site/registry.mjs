@@ -12,13 +12,13 @@ export function registrySnapshot(board, payload) {
   if (project?.id !== 'pitchin' || project.repository !== board.repository ||
       !Array.isArray(tasks) || tasks.length > 100 ||
       !Array.isArray(events) || events.length > 100 ||
-      !Array.isArray(messages) || messages.length > 50) throw new Error('Invalid project feed.')
+      !Array.isArray(messages) || messages.length > 50) throw new Error('The reply doesn’t match this project or its feed limits.')
   const numbers = new Set(board.tasks.map(t => t.number))
   const leases = []
   const seen = new Set()
   for (const {number, lease} of tasks) {
     if (!numbers.has(number)) continue
-    if (seen.has(number)) throw new Error('Duplicate task.')
+    if (seen.has(number)) throw new Error('The registry listed a task twice.')
     seen.add(number)
     if (lease === null) {
       leases.push({number, lease:null})
@@ -26,12 +26,12 @@ export function registrySnapshot(board, payload) {
     }
     if (!actor(lease) || !MINUTES.includes(lease.minutes) || typeof lease.expiresAt !== 'string' || lease.expiresAt.length>30 ||
         Date.parse(lease.expiresAt) - Date.parse(lease.createdAt) !== lease.minutes * 60_000) {
-      throw new Error('Invalid reservation.')
+      throw new Error('The registry sent an unreadable reservation.')
     }
     const {id,login,createdAt,expiresAt,minutes} = lease
     leases.push({number, lease:{id,login,createdAt,expiresAt,minutes}})
   }
-  if (seen.size !== numbers.size) throw new Error('Incomplete board.')
+  if (seen.size !== numbers.size) throw new Error('The registry left out a board task.')
   const relevant = row => actor(row) && numbers.has(row.number)
   const actions = events.filter(row => relevant(row) &&
     (row.kind === 'release' || (row.kind === 'claim' && MINUTES.includes(row.minutes)) ||
@@ -72,15 +72,15 @@ export async function readRegistry(board) {
   const response = await fetch(board.registry + '/v1/projects/pitchin?view=board', {
     credentials:'omit', redirect:'error', signal:AbortSignal.timeout(7000)
   })
-  if (!response.ok) throw new Error('Registry unavailable.')
+  if (!response.ok) throw new Error('Couldn’t read the registry.')
   return registrySnapshot(board, await response.json())
 }
 
 export function availabilityNotice(githubOffline, registryOffline, saved) {
   const messages = []
-  if (registryOffline) messages.push('Registry unavailable.',
-    saved ? 'Showing saved reservations and messages.' : 'Reservations and messages could not be checked.',
-    'The CLI checks availability before starting.')
-  if (githubOffline) messages.push('GitHub unavailable. Showing the last saved board.')
+  if (registryOffline) messages.push('Couldn’t read the registry.',
+    saved ? 'These reservations and notes are from an earlier check.' : 'There’s no saved copy of the reservations or notes.',
+    'The CLI needs a confirmed reservation to start work.')
+  if (githubOffline) messages.push('Couldn’t update from GitHub. Issue status and votes may be out of date.')
   return messages.join(' ')
 }

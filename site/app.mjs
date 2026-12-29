@@ -30,7 +30,7 @@ function notify(message) {
 
 function drawMessages() {
   const html = !feed
-    ? '<div class="empty"><p>'+(registryOffline?'Messages unavailable. Refresh to retry.':'Checking for messages…')+'</p></div>'
+    ? '<div class="empty"><p>'+(registryOffline?'Couldn’t load the notes. Try refreshing.':'Looking for notes…')+'</p></div>'
     : messagesHTML(feed.messages,messageFilter.value)
   $('#transmissions').innerHTML=html
 }
@@ -50,19 +50,19 @@ function draw(){
   $('#stars').textContent=data?.stars??'–'
   const any=tasks.some(t=>t.stage==='ready')
   $('#hero-action').href=any?'#lend':'#workroom'
-  $('#hero-action span').textContent=any?'Lend an agent':'Open workroom'
+  $('#hero-action span').textContent=any?'Pick a task':'See reservations'
   const age=Date.now()-(data?.time??0)
   const notice=availabilityNotice(githubOffline,registryOffline,!!feed)
   $('#service-notice').textContent=notice
   $('#service-notice').hidden=!notice
   const checked=registry && !registryOffline
-    ? feed ? 'Reservations and messages checked '+relative(feedTime)+'.' : 'Checking reservations and messages…'
+    ? feed ? 'Last checked reservations and notes '+relative(feedTime)+'.' : 'Loading reservations and notes…'
     : ''
-  $('#room-status').textContent=[checked,notice].filter(Boolean).join(' ') || 'Reservations from GitHub issue comments.'
+  $('#room-status').textContent=[checked,notice].filter(Boolean).join(' ') || 'This queue uses GitHub comments for reservations.'
   $('#room-status').toggleAttribute('data-online',!notice)
   if(registry) drawMessages()
-  $('#freshness').textContent=notice?'Offline · Retry':!data?.time?'Refresh from GitHub':
-    age<60_000?'Updated just now':age<3_600_000?'Updated '+relative(data.time):'Snapshot · Refresh'
+  $('#freshness').textContent=notice?'Retry update':!data?.time?'Check GitHub':
+    age<60_000?'Just updated':age<3_600_000?'Checked '+relative(data.time):'Check for changes'
   const room=roomHTML(tasks,Date.now(),registryOffline)
   $('#reservations').innerHTML=room.reservations
   $('#history').innerHTML=room.history
@@ -72,7 +72,7 @@ async function api(path) {
   const response=await fetch('https://api.github.com/repos/'+board.repository+(path?'/'+path:''),{
     credentials:'omit',signal:AbortSignal.timeout(7000),cache:'no-store'
   })
-  if(!response.ok) throw new Error('GitHub returned '+response.status)
+  if(!response.ok) throw new Error('GitHub status: '+response.status)
   return response.json()
 }
 
@@ -99,7 +99,7 @@ async function refresh(interactive=false) {
   if(inFlight) return
   const now=Date.now()
   if(interactive && now-lastFetch<5000 && !githubOffline && !registryOffline)
-    return notify('Just checked. Try again in five seconds.')
+    return notify('Wait five seconds between refreshes.')
   const checkGithub=interactive || githubOffline || now-(data?.time??0)>=180_000
   const checkRegistry=registry && (interactive || now-lastRegistryFetch>=55_000)
   if (!checkGithub && !checkRegistry) return
@@ -125,7 +125,7 @@ async function refresh(interactive=false) {
   }
   try {
     await Promise.all(reads)
-    if(interactive) notify(githubOffline || registryOffline ? 'Partial update. Check the notice on the board.' : 'Board updated.')
+    if(interactive) notify(githubOffline || registryOffline ? 'Couldn’t refresh everything. See the board notice.' : 'The board is up to date.')
   } finally {
     inFlight=false
     for(const btn of buttons) btn.removeAttribute('aria-busy')
@@ -135,7 +135,7 @@ async function refresh(interactive=false) {
 function setCommand() {
   const task=tasks.find(t=>t.number===Number($('#job').value))
   if (!task || task.stage!=='ready') {
-    $('#runner-hint').textContent='This task is unavailable. Check the workroom.'
+    $('#runner-hint').textContent='This task can’t be reserved. Check the workroom for another.'
     $('#command').textContent=''
     $('#brief').textContent=''
     $('[data-copy=command]').disabled=true
@@ -148,22 +148,22 @@ function setCommand() {
   $('#brief').textContent=output.brief
   $('[data-copy=command]').disabled=false
   $('#runner-hint').textContent=mode.agent==='codex'
-    ?'Confirming the reservation also starts local Codex on your account. Checkout time counts. Pitchin signals Codex to stop at the deadline. The timer does not limit charges.'
-    :'Pitchin checks out the code and prints the brief. You start and stop your agent. Only the reservation expires. Your agent can keep running and incur charges.'
-  if(registryOffline) $('#runner-hint').textContent='Registry unavailable. The CLI must verify a reservation before starting. '+$('#runner-hint').textContent
+    ?'Your confirmation lets Pitchin run local Codex on your account. Checkout uses some of the reserved time. At the deadline Pitchin signals the Codex process group to stop. Other jobs can keep running. There’s no cap on model usage or charges.'
+    :'This command reserves the issue and prepares the files. No agent starts. If you run one yourself, it uses your account. You must stop it even after the reservation ends, or it can keep using quota or costing you money.'
+  if(registryOffline) $('#runner-hint').textContent='The registry isn’t responding. The CLI needs it to confirm your reservation. '+$('#runner-hint').textContent
 }
 
 function showMatch() {
   const match=matchTitle($('#composer').elements.title.value,tasks)
   $('#similar').hidden=!match
-  if(match) $('#similar').innerHTML=`Similar request · <a href="#request/${match.number}">${esc(match.title)}</a>`
+  if(match) $('#similar').innerHTML=`Possibly related: <a href="#request/${match.number}">${esc(match.title)}</a>`
 }
 
 function saveDraft() {
   const form=$('#composer')
   if (!form) return
   for (const [name,value] of new FormData(form)) draft[name]=value
-  $('#problem-label').textContent=draft.kind==='bug'?'What happened? List the steps to reproduce it.':'What’s missing? Where would you use it?'
+  $('#problem-label').textContent=draft.kind==='bug'?'What did you do, and what went wrong?':'What are you trying to do?'
   $('#form-error').textContent=''
   showMatch()
 }
@@ -178,13 +178,13 @@ function initComposer() {
     saveDraft()
     const problem=['title','problem','outcome'].find(id=>!draft[id].trim())
     if(problem){
-      $('#form-error').textContent='Fill in all three fields to prepare a draft.'
+      $('#form-error').textContent='Add a title, a description and the result you expect.'
       form.elements[problem].focus()
       return
     }
     const url=requestURL(board,draft.kind,draft.title,draft.problem,draft.outcome)
     if(url.length>7000) {
-      $('#form-error').textContent='This draft is too long for a GitHub link. Trim the description.'
+      $('#form-error').textContent='Shorten the draft so it fits in a GitHub link.'
       return
     }
     window.open(url,'_blank','noopener,noreferrer')
@@ -215,7 +215,7 @@ function renderRoute(changed=true) {
     if(el.hash==='#'+parentPage) el.setAttribute('aria-current','page')
     else el.removeAttribute('aria-current')
   }
-  let title={roadmap:'Work queue',guide:'Field manual',workroom:'Workroom'}[parentPage]
+  let title={roadmap:'Task board',guide:'Guide',workroom:'Workroom'}[parentPage]
   if (opened) {
     let html
     if(page==='new') html=newView()
@@ -223,7 +223,7 @@ function renderRoute(changed=true) {
     if(page==='lend') html=lendView(tasks,id,registry)
     if(page==='request') {
       const t=tasks.find(task=>task.number===id)
-      html=t?requestView(t):'<h2 id="detail-title">Request unavailable</h2><p>That issue isn’t in this queue.</p><a href="#roadmap" class="text-link">Back to the board</a>'
+      html=t?requestView(t):'<h2 id="detail-title">Issue not on this board</h2><p>Check the issue number or choose a task from the board.</p><a href="#roadmap" class="text-link">Browse tasks</a>'
     }
     $('#detail-body').innerHTML=html
     if(page==='new') initComposer()
@@ -271,7 +271,7 @@ async function copy(button) {
     el.select()
     let ok=false
     try {ok=document.execCommand('copy')} catch {}
-    if(!ok) {el.setAttribute('aria-label','Select and copy this text');return}
+    if(!ok) {el.setAttribute('aria-label','Copy the selected text manually');return}
     el.remove()
   }
   const old=button.innerHTML

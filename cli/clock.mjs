@@ -6,7 +6,7 @@ export function serverClock(localTime=Date.now) {
   const now = () => localTime() + offset
   function read(response) {
     const match=/\r?\n\r?\n/.exec(response)
-    if(!match) throw new Error('Expected a GitHub response with headers.')
+    if(!match) throw new Error('Cannot read the headers from GitHub’s reply.')
     const headers=response.slice(0,match.index)
     const parsed=Date.parse(/^date:\s*([^\r\n]+)/im.exec(headers)?.[1])
     if(Number.isFinite(parsed)) offset=parsed-localTime()

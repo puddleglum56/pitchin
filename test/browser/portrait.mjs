@@ -53,7 +53,7 @@ export async function expectPortrait(page) {
 }
 
 export async function expectPoster(page) {
-  await expect(page.locator('.playback [data-state]')).toHaveText('Still',{timeout:10_000})
+  await expect(page.locator('.playback [data-state]')).toHaveText(/still/i,{timeout:10_000})
   await expect(page.locator('.illustration')).not.toHaveClass(/animated/)
   await expect(page.locator('.playback')).toBeHidden()
   await expect(page.locator('.illustration canvas')).toHaveCSS('opacity','0')

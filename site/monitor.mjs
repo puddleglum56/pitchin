@@ -14,7 +14,7 @@ export function monitor(scope,dialog) {
     lost=true
     scope.classList.remove('animated')
     toggle.hidden=true
-    hint.textContent='Still'
+    hint.textContent='Still image'
   }
   function tick(stamp) {
     if(!mayPlay()) return
@@ -44,7 +44,7 @@ export function monitor(scope,dialog) {
     cancelAnimationFrame(frame)
     last=0
     toggle.hidden=false
-    toggle.setAttribute('aria-label',paused?'Play Pitcheon animation':'Pause Pitcheon animation')
+    toggle.setAttribute('aria-label',paused?'Play the portrait of Pitcheon':'Pause the portrait of Pitcheon')
     toggle.classList.toggle('paused',paused)
     hint.textContent=paused?'Play':'Pause'
     if(!mayPlay())return

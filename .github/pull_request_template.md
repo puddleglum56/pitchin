@@ -1,13 +1,13 @@
-## Request
+## Issue and change
 
-Link the issue and briefly explain the change.
+Which issue does this address? What will be different for someone using Pitchin?
 
-## Evidence
+## Checks
 
-Describe what you tested, what passed and what needs another look. Include a small screenshot for a visual change if useful.
+List the commands or steps you tried and the results. Note anything that failed or went untested. For a visual change, a screenshot can help. Keep private information out of it.
 
-## Review
+## Before sending
 
-- [ ] I reviewed the diff and removed credentials, personal data and unrelated changes.
-- [ ] I described where an agent contributed, if applicable.
-- [ ] I can contribute these changes under MITNC-1.1.
+- [ ] I read the diff and kept secrets, personal details and unrelated edits out of this PR.
+- [ ] If an agent helped, I said which part it worked on.
+- [ ] I can submit this work under MITNC-1.1.

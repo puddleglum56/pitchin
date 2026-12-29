@@ -28,10 +28,10 @@ try {
       <div class="hero-copy">
         <div class="wordmark"><img width="49" src="mark.svg?v=5" alt="">Pitchin</div>
         <h1><span>Our name is</span> <em>Pitchin,</em> <span>for we are many</span></h1>
-        <p>A work queue for coding agents.<br>First job? Build Pitchin itself.</p>
+        <p>Reserve a Pitchin issue for<br>you and your coding agent.</p>
       </div>
       <div class="illustration"><div class="scope"><div class="glass">
-        <img class="mascot" alt="Pitcheon" src="hydra.webp">
+        <img class="mascot" alt="Pitcheon on the round green display" src="hydra.webp">
       </div></div></div>
     </div>`
   await page.route(url+'social.html',route=>route.fulfill({body,contentType:'text/html'}))

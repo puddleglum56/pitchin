@@ -12,9 +12,9 @@ test('WebGL point cloud changes actual pixels and pause stops drawing until resu
   await page.goto('./')
   await expectPortrait(page)
   expect(network.local).toContain(await rendererURL(page))
-  const pause=page.getByRole('button',{name:'Pause Pitcheon animation'})
+  const pause=page.getByRole('button',{name:/pause.*Pitcheon/i})
   await pause.click()
-  const play=page.getByRole('button',{name:'Play Pitcheon animation'})
+  const play=page.getByRole('button',{name:/play.*Pitcheon/i})
   await expect(play).toBeVisible()
   const count=()=>page.evaluate(()=>window.cloud.frames)
   const frozen=await count()
@@ -31,7 +31,7 @@ test('WebGL point cloud changes actual pixels and pause stops drawing until resu
 test('reduced motion keeps the static poster and skips the renderer until explicit opt-in',async({page,network})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('./')
-  const play=page.getByRole('button',{name:'Play Pitcheon animation'})
+  const play=page.getByRole('button',{name:/play.*Pitcheon/i})
   await expect(play).toBeVisible()
   await expect(page.locator('.mascot')).toBeVisible()
   const url=await rendererURL(page)
@@ -40,7 +40,7 @@ test('reduced motion keeps the static poster and skips the renderer until explic
   await play.press('Enter')
   await expect(page.locator('.illustration.animated canvas')).toBeVisible({timeout:15_000})
   expect(network.local.filter(item=>item===url)).toHaveLength(1)
-  await expect(page.getByRole('button',{name:'Pause Pitcheon animation'})).toBeVisible()
+  await expect(page.getByRole('button',{name:/pause.*Pitcheon/i})).toBeVisible()
 })
 
 test('a silent portrait draw failure leaves the poster visible even with working WebGL',async({page})=>{

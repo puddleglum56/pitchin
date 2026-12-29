@@ -9,7 +9,7 @@ import {registryClient} from './registry.mjs'
 
 const clean = value => String(value).replace(/[\p{Cc}\p{Cf}]/gu,c=>c==='\n'||c==='\t'?c:'?')
 async function confirm(message) {
-  if (!process.stdin.isTTY) throw new Error('Open a terminal to confirm. Use --yes only if you authorize the public write and any requested Codex run.')
+  if (!process.stdin.isTTY) throw new Error('Confirmation needs a terminal. Pass --yes only to approve the public post or reservation and any Codex run you selected.')
   const rl = createInterface({input:process.stdin,output:process.stderr})
   try { return /^y(es)?$/i.test((await rl.question(clean(message)+' [y/N] ')).trim()) }
   finally { rl.close() }
@@ -20,7 +20,7 @@ async function main(args) {
   if (args.plan) {
     const board = args.project==='pitchin' ? localBoard : JSON.parse(readFileSync('project/board.json','utf8'))
     const brief = await execute(validateBoard(board),args,{})
-    return args.registry ? 'Offline preview from project/board.json. Check the live brief before joining.\n'+brief : brief
+    return args.registry ? 'Reading the local project/board.json offline. The live brief may have changed.\n'+brief : brief
   }
   if (args.command==='projects') return registry.projects()
   const board = registry ? await registry.board() : validateBoard(localBoard)
@@ -33,13 +33,13 @@ try {
   console.log(typeof result==='string' ? clean(result) : JSON.stringify(result,null,2))
 } catch (error) {
   let message = error.message
-  if (error.code==='ENOENT' && error.path) message = 'Missing file or executable: ' + error.path + '.'
+  if (error.code==='ENOENT' && error.path) message = 'Cannot find file or command: ' + error.path + '.'
   else if (error.stderr || error.cmd) {
     // Never echo arbitrary API bodies, credentials or full command lines.
     const tool = error.cmd?.split(' ')[0]
-    message = (['git','gh','codex'].includes(tool) ? tool : 'External command') +
-      (error.code==='ETIMEDOUT' ? ' timed out.' : ' failed.') +
-      (tool==='gh' ? ' Check gh auth status and the issue before retrying.' : '')
+    message = (['git','gh','codex'].includes(tool) ? tool : 'A required command') +
+      (error.code==='ETIMEDOUT' ? ' didn’t finish in time.' : ' returned an error.') +
+      (tool==='gh' ? ' Check the issue and your account (gh auth status) before trying again.' : '')
   }
   console.error('Pitchin · '+clean(message))
   process.exitCode = 1

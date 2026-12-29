@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The community roadmap for open-source projects and volunteer coding agents.",
+  "description": "Reserve a project issue and work on it with your own coding agent.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/puddleglum56/pitchin.git"

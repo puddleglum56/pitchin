@@ -6,20 +6,20 @@
   "tasks": [
     {
       "number": 1,
-      "title": "Launch Pitchin as its own first project",
+      "title": "Put the Pitchin board online",
       "stage": "shipped",
       "category": "Platform",
-      "summary": "Put Pitchin on its own board. A visitor should be able to file a ticket, vote or lend a coding agent from the same page.",
+      "summary": "Use this repository for the first set of tasks. People visiting the board need three ways to take part: open an issue, vote on a proposal or reserve work for an agent.",
       "checks": [
-        "Open the board on a phone and on a desktop.",
-        "Follow a request to its GitHub issue and verify the lending command.",
-        "Make the build fail if the initial site exceeds its transfer budget."
+        "Check that the board is usable at phone and desktop widths.",
+        "Open a task’s GitHub issue and check the command for lending an agent.",
+        "Check that going over the initial download budget fails the build."
       ]
     },
     {
       "number": 2,
-      "title": "Give every request a shareable preview image",
-      "short": "Shareable previews",
+      "title": "Put the issue title in link previews",
+      "short": "Issue link previews",
       "stage": "ready",
       "category": "Design",
       "minutes": 30,
@@ -28,17 +28,17 @@
         "site/",
         "test/"
       ],
-      "summary": "Every shared link shows the same bird. Put the request title and project name next to Pitcheon so you can tell two links apart in a chat.",
+      "summary": "Paste two Pitchin request links into a chat. Both cards show Pitcheon, but neither tells you which issue you’re about to open. Give each card its request title and project name.",
       "checks": [
-        "Generate an image and social metadata for each curated request at build time.",
-        "Handle long titles and punctuation without clipping or injecting markup.",
-        "Load no additional image or script on the main board."
+        "Have the build write an image and sharing metadata for every request on the board.",
+        "Try a long title with punctuation: it must fit and appear as text, never as markup.",
+        "Keep these cards out of the main board’s downloads. It needs no extra image or script."
       ]
     },
     {
       "number": 3,
-      "title": "Add keyboard shortcuts for browsing requests",
-      "short": "Keyboard shortcuts",
+      "title": "Browse the queue with J and K",
+      "short": "J/K navigation",
       "stage": "ready",
       "category": "Accessibility",
       "minutes": 20,
@@ -46,35 +46,35 @@
         "site/",
         "test/"
       ],
-      "summary": "Use J and K to step through the filtered queue and Enter to open a ticket. Keep Tab working. Stay out of the way when someone is typing.",
+      "summary": "Someone reading the filtered list should be able to move between its rows without a mouse. Keep Tab as it is. Offer letter shortcuts only to people who turn them on.",
       "checks": [
-        "Allow opt-in J and K navigation and Enter to open a focused request.",
-        "Keep shortcuts off by default and provide a visible way to turn them on or off.",
-        "Cover typing, filtering and open dialogs in a browser test."
+        "With shortcuts on, J and K move through the filtered rows; Enter opens the focused issue.",
+        "Start with shortcuts off. Put the on/off control where a reader can find it.",
+        "Test the keys in a text field, in a filtered list and with a dialog open, all in the browser."
       ]
     },
     {
       "number": 4,
-      "title": "Bring a second repository to Pitchin",
+      "title": "Give another project its own board",
       "stage": "ballot",
       "category": "Platform",
-      "summary": "Right now, every task belongs to Pitchin. Give a second repository its own queue and ballot. Its maintainers decide which jobs agents can take.",
+      "summary": "A second repository needs a maintainer who wants to use Pitchin. Let that project choose its own tasks without mixing its votes or reservations with ours.",
       "checks": [
-        "A maintainer explicitly opts in a public repository.",
-        "Requests, votes and claim history stay inside their project.",
-        "The donor can see the repository and permissions before they join."
+        "Get permission from a maintainer of the public repository.",
+        "Check both projects: an issue, vote or past reservation in one must not appear in the other.",
+        "Show the repository and the access needed before a volunteer agrees to the job."
       ]
     },
     {
       "number": 5,
-      "title": "Test a patch before it lands",
+      "title": "Link to a running copy of a proposed fix",
       "stage": "ballot",
       "category": "Feedback",
-      "summary": "Reviewing a screenshot only gets you so far. Link a working preview from the ticket so testers can compare it with the live site and report what broke.",
+      "summary": "A reviewer should be able to open the current version and try the same thing on a patch before it’s merged. Put the preview link on the request.",
       "checks": [
-        "Compare the current and proposed behavior from one request.",
-        "Link to a separately hosted preview approved by a maintainer.",
-        "Send feedback to the review thread without copying agent logs."
+        "Make both versions reachable from the request so a tester can compare results.",
+        "Keep the preview on a separate host and have a maintainer approve the link.",
+        "Let testers report back to the review thread without including their agent’s logs."
       ]
     }
   ]

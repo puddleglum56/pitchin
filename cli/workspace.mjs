@@ -28,7 +28,7 @@ function snapshot(dir, result=new Map(), prefix='') {
     else {
       const stat = lstatSync(path,{bigint:true})
       result.set(key,[stat.mode,stat.size,stat.ctimeNs,stat.ino].join('/'))
-      if (result.size > 50_000) throw new Error('Too many files to summarize.')
+      if (result.size > 50_000) throw new Error('More than 50,000 files in the checkout; no file summary.')
     }
   }
   return result
@@ -39,12 +39,12 @@ function changes(before,after,task,log) {
   const paths = [...new Set([...before.keys(),...after.keys()])].filter(p=>before.get(p)!==after.get(p))
   const outside = p=>!task.paths.some(scope=>p===scope || (scope.endsWith('/') && p.startsWith(scope)))
   const warnings = paths.filter(outside)
-  log('Files touched (by metadata) · '+paths.length+' total, '+warnings.length+' outside scope.')
+  log('Files with metadata changes: '+paths.length+' total, '+warnings.length+' outside scope.')
   for (const p of [...warnings,...paths.filter(p=>!outside(p))].slice(0,40)) {
     const status = !before.has(p) ? 'added' : !after.has(p) ? 'removed' : 'touched'
     log((outside(p)?'OUT OF SCOPE · ':'')+status+' '+printable(p).slice(0,300))
   }
-  if (paths.length>40) log('Showing 40 files. Inspect the entire checkout.')
+  if (paths.length>40) log('Only the first 40 paths are listed. Review the rest in the checkout.')
 }
 
 export function workspace(repository,log) {
@@ -61,15 +61,15 @@ export function workspace(repository,log) {
     me:()=>api('user'),
     post:(route,body)=>api(here(route),['--method','POST','--raw-field','body=' + body]),
     prepare(task,agent) {
-      if (agent === 'codex' && process.platform === 'win32') throw new Error('Use manual mode on Windows or run in WSL.')
+      if (agent === 'codex' && process.platform === 'win32') throw new Error('On Windows, choose manual mode or run Codex through WSL.')
       if (agent === 'codex') call('codex',['--version'],agentEnv(process.env))
       call('git',['--version'],gitEnv(process.env))
       const revision = api(here('commits/main')).sha
-      if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Cannot identify the project revision.')
+      if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('GitHub didn’t return a full commit ID for main.')
       const manifest = api(here('contents/project/board.json?ref=' + revision))
       const latest = JSON.parse(Buffer.from(manifest.content,'base64').toString('utf8'))
       if (latest.repository !== repository || !isDeepStrictEqual(latest.tasks.find(t=>t.number===task.number),task)) {
-        throw new Error('The brief differs from main. Refresh the board and review the new scope before retrying.')
+        throw new Error('This task no longer matches the brief on main. Refresh and read it again before reserving.')
       }
       return revision
     },
@@ -82,7 +82,7 @@ export function workspace(repository,log) {
         git('remote','add','upstream','https://github.com/'+repository+'.git')
         git('fetch','--depth=1','--no-tags','upstream',revision)
         git('checkout','-q','-B','pitchin-'+task.number,revision)
-        if (git('rev-parse','HEAD').trim()!==revision) throw new Error('The checkout does not match the requested commit. Stopping.')
+        if (git('rev-parse','HEAD').trim()!==revision) throw new Error('The checkout is at the wrong commit. Pitchin won’t use it.')
         return path
       } catch (error) {
         rmSync(path,{recursive:true,force:true})
@@ -96,7 +96,7 @@ export function workspace(repository,log) {
       try { await runCodex(spawn,path,brief,limit-1000-(performance.now()-start)) }
       finally {
         try { changes(before,snapshot(path),task,log) }
-        catch { log('Could not summarize files. Review the checkout manually.') }
+        catch { log('No file summary available. Inspect the changes in the checkout.') }
       }
     }
   }

@@ -1,17 +1,18 @@
-name: Suggest a feature
-description: Name one change and a way to test it.
+name: An idea for Pitchin
+description: Describe the job you want to do and what's in the way.
 title: "[Idea] "
 labels: [enhancement]
 body:
   - type: textarea
     id: why
     attributes:
-      label: What’s missing? Where would you use it?
+      label: What would you like to do?
+      description: A concrete example helps. This issue will be public, so use made-up data where needed.
     validations:
       required: true
   - type: textarea
     id: check
     attributes:
-      label: How could we tell it works?
+      label: What could a reviewer try to see whether the change works?
     validations:
       required: true

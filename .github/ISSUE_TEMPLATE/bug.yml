@@ -1,22 +1,22 @@
-name: Report a bug
-description: Something broke. Give the shortest steps to trigger it.
+name: Something isn't working
+description: Tell us how to see the same problem.
 title: "[Bug] "
 labels: [bug]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What happened?
-      description: Include the exact command or clicks. Strip out personal data and secrets.
+      label: What did you do, and what went wrong?
+      description: Include the clicks or command someone else can try. This issue will be public; leave out tokens and personal information.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: What should have happened?
+      label: What result did you expect?
     validations:
       required: true
   - type: input
     id: setup
     attributes:
-      label: Browser or CLI version
+      label: Which browser or CLI version did you use?
